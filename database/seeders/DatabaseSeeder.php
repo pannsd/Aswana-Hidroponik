@@ -20,5 +20,6 @@ class DatabaseSeeder extends Seeder
         );
 
         $this->call(PlantingSeeder::class);
+        $this->call(InventorySeeder::class);
     }
 }

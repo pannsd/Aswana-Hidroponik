@@ -21,7 +21,12 @@
                 <span class="app-logo">
                     <x-icon name="leaf" />
                 </span>
-                <div class="app-title screen-title">@yield('screen')</div>
+                <div>
+                    <div class="app-title screen-title">@yield('screen')</div>
+                    @hasSection('screenSub')
+                        <div class="app-subtitle">@yield('screenSub')</div>
+                    @endif
+                </div>
             </header>
 
             <main class="app-content no-nav">

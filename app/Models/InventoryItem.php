@@ -9,8 +9,21 @@ class InventoryItem extends Model
 {
     use HasFactory;
 
+    public const CATEGORIES = [
+        'nutrisi'    => 'Nutrisi & Pupuk',
+        'benih'      => 'Benih Tanaman',
+        'media'      => 'Media Tanam',
+        'alat'       => 'Alat Ukur PPH',
+        'instalasi'  => 'Instalasi Pipa & Irigasi',
+    ];
+
+    public const GROUP_NUTRISI_INSTALASI = ['nutrisi', 'media', 'alat', 'instalasi'];
+
+    public const UNITS = ['Pck', 'liter', 'ml', 'gram', 'kg', 'pcs', 'unit', 'batang', 'meter', 'pack'];
+
     protected $fillable = [
         'name',
+        'category',
         'sku',
         'unit',
         'stock',
@@ -23,9 +36,81 @@ class InventoryItem extends Model
         return $this->hasMany(InventoryLog::class);
     }
 
-    // Item dengan stok di bawah atau sama dengan batas minimum
     public function scopeLowStock($query)
     {
         return $query->whereColumn('stock', '<=', 'min_stock');
+    }
+
+    public function scopeInGroup($query, ?string $group)
+    {
+        return match ($group) {
+            'benih' => $query->where('category', 'benih'),
+            'nutrisi_instalasi' => $query->whereIn('category', self::GROUP_NUTRISI_INSTALASI),
+            default => $query,
+        };
+    }
+
+    public function scopeSearch($query, ?string $term)
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        return $query->where(function ($sub) use ($term) {
+            $sub->where('name', 'like', "%{$term}%")
+                ->orWhere('sku', 'like', "%{$term}%");
+        });
+    }
+
+    public function getCategoryLabelAttribute(): string
+    {
+        return self::CATEGORIES[$this->category] ?? 'Lainnya';
+    }
+
+    public function getCategoryShortAttribute(): string
+    {
+        return match ($this->category) {
+            'nutrisi' => 'Nutrisi',
+            'benih' => 'Benih',
+            'media' => 'Media Tanam',
+            'alat' => 'Alat Ukur PPH',
+            'instalasi' => 'Instalasi Pipa & Irigasi',
+            default => 'Lainnya',
+        };
+    }
+
+    public function getCategoryToneAttribute(): string
+    {
+        return match ($this->category) {
+            'nutrisi' => '#3A6FD8',
+            'benih' => '#2E7D5B',
+            'media' => '#D98A1F',
+            'alat' => '#7A5AF8',
+            'instalasi' => '#C94F45',
+            default => '#2E7D5B',
+        };
+    }
+
+    public function getGroupAttribute(): string
+    {
+        return $this->category === 'benih' ? 'benih' : 'nutrisi_instalasi';
+    }
+
+    public function getIsLowAttribute(): bool
+    {
+        return (int) $this->stock <= (int) $this->min_stock;
+    }
+
+    public function getLevelAttribute(): float
+    {
+        $target = (int) $this->min_stock * 3;
+
+        if ($target <= 0) {
+            return (int) $this->stock > 0 ? 1.0 : 0.0;
+        }
+
+        return max(0.0, min(1.0, (int) $this->stock / $target));
     }
 }

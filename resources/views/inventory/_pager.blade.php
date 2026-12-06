@@ -3,13 +3,13 @@
         @if ($paginator->onFirstPage())
             <span></span>
         @else
-            <a href="{{ $paginator->previousPageUrl() }}" class="inv-btn">&larr; Sebelumnya</a>
+            <a href="{{ $paginator->previousPageUrl() }}" class="btn ghost sm">&larr; Sebelumnya</a>
         @endif
 
         <span>Hal. {{ $paginator->currentPage() }} / {{ $paginator->lastPage() }}</span>
 
         @if ($paginator->hasMorePages())
-            <a href="{{ $paginator->nextPageUrl() }}" class="inv-btn">Berikutnya &rarr;</a>
+            <a href="{{ $paginator->nextPageUrl() }}" class="btn ghost sm">Berikutnya &rarr;</a>
         @else
             <span></span>
         @endif

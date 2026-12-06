@@ -8,77 +8,96 @@
 @include('inventory._styles')
 
 <div class="inv">
-    <div class="inv-grid">
-        <div class="inv-stat in"><small>Masuk Bulan Ini</small><b>{{ $summary['in_month'] }}</b></div>
-        <div class="inv-stat out"><small>Keluar Bulan Ini</small><b>{{ $summary['out_month'] }}</b></div>
-        <div class="inv-stat low"><small>Item Stok Minim</small><b>{{ $summary['low_stock'] }}</b></div>
+    <div class="inv-detail">
+        <div>
+            <span>Masuk Bulan Ini</span>
+            <b style="color: var(--green600)">{{ $summary['in_month'] }}</b>
+        </div>
+        <div>
+            <span>Keluar Bulan Ini</span>
+            <b style="color: var(--amber)">{{ $summary['out_month'] }}</b>
+        </div>
+        <div>
+            <span>Item Stok Minim</span>
+            <b style="color: var(--red)">{{ $summary['low_stock'] }}</b>
+        </div>
     </div>
 
-    <form action="{{ route('inventory.logs.store') }}" method="POST" class="inv-form">
+    <form action="{{ route('inventory.logs.store') }}" method="POST" class="form-card">
         @csrf
-        <h2>Catat Stok Masuk / Keluar</h2>
 
-        <div class="inv-field">
+        <div class="field">
             <label>Item</label>
-            <select name="inventory_item_id" class="@error('inventory_item_id') is-bad @enderror" required>
+            <select name="inventory_item_id" required>
                 <option value="">-- Pilih item --</option>
-                @foreach($items as $item)
+                @foreach ($items as $item)
                     <option value="{{ $item->id }}" @selected(old('inventory_item_id') == $item->id)>
                         {{ $item->name }} (stok: {{ $item->stock }} {{ $item->unit }})
                     </option>
                 @endforeach
             </select>
-            @error('inventory_item_id') <div class="inv-err">{{ $message }}</div> @enderror
+            @error('inventory_item_id') <div class="err">{{ $message }}</div> @enderror
         </div>
 
-        <div class="inv-two">
-            <div class="inv-field">
+        <div class="form-grid">
+            <div class="field">
                 <label>Tipe</label>
                 <select name="type" required>
-                    <option value="in"  @selected(old('type') === 'in')>Masuk</option>
+                    <option value="in" @selected(old('type') === 'in')>Masuk</option>
                     <option value="out" @selected(old('type') === 'out')>Keluar</option>
                 </select>
             </div>
-            <div class="inv-field">
+            <div class="field">
                 <label>Jumlah</label>
-                <input type="number" name="quantity" min="1" value="{{ old('quantity') }}"
-                       class="@error('quantity') is-bad @enderror" required>
-                @error('quantity') <div class="inv-err">{{ $message }}</div> @enderror
+                <input type="number" name="quantity" min="1" value="{{ old('quantity') }}" required>
+                @error('quantity') <div class="err">{{ $message }}</div> @enderror
             </div>
         </div>
 
-        <div class="inv-field">
+        <div class="field">
             <label>Catatan</label>
-            <input type="text" name="note" value="{{ old('note') }}">
+            <input type="text" name="note" value="{{ old('note') }}" placeholder="Opsional">
+            @error('note') <div class="err">{{ $message }}</div> @enderror
         </div>
 
-        <button type="submit" class="inv-btn primary block">Simpan Mutasi</button>
+        <button type="submit" class="btn block">Simpan Mutasi</button>
     </form>
 
-    @forelse($logs as $log)
-        <div class="inv-card">
-            <div class="inv-row">
-                <div>
-                    <p class="inv-name">{{ $log->item->name ?? '-' }}</p>
-                    <div class="inv-sku">{{ $log->created_at->format('d/m/Y H:i') }} &middot; {{ $log->user->name ?? '-' }}</div>
-                </div>
-                <div class="inv-stock">
-                    <b>{{ $log->type === 'in' ? '+' : '-' }}{{ $log->quantity }}</b>
-                    @if($log->type === 'in')
-                        <span class="inv-badge in">Masuk</span>
-                    @else
-                        <span class="inv-badge out">Keluar</span>
-                    @endif
-                </div>
-            </div>
-            @if($log->note)
-                <div class="inv-meta"><span>{{ $log->note }}</span></div>
-            @endif
-        </div>
-    @empty
-        <div class="inv-empty">Belum ada mutasi stok.</div>
-    @endforelse
+    <div class="section-head" style="margin-top: 16px">
+        <div class="section-title" style="font-size: 13px">Riwayat Mutasi</div>
+    </div>
 
-    @include('inventory._pager', ['paginator' => $logs])
+    @if ($logs->isEmpty())
+        <div class="card empty">
+            <span class="soft-icon" style="background: rgba(107,127,114,.12); color: var(--muted)">
+                <x-icon name="clock" />
+            </span>
+            <h3>Belum ada mutasi</h3>
+            <p>Catat stok masuk atau keluar untuk mulai mengisi riwayat.</p>
+        </div>
+    @else
+        <div class="list-card">
+            @foreach ($logs as $log)
+                <div class="list-row">
+                    <span class="soft-icon {{ $log->type === 'in' ? 'cat-benih' : 'cat-media' }}">
+                        <x-icon name="{{ $log->type === 'in' ? 'plus' : 'scale' }}" />
+                    </span>
+                    <div class="txt">
+                        <b>{{ $log->item?->name ?? 'Barang dihapus' }}</b>
+                        <small>
+                            {{ $log->created_at->translatedFormat('d M Y H:i') }}
+                            &middot; {{ $log->user?->name ?? 'Sistem' }}
+                        </small>
+                    </div>
+                    <span class="inv-log-qty {{ $log->type }}">
+                        {{ $log->type === 'in' ? '+' : '-' }}{{ $log->quantity }}
+                        {{ $log->item?->unit ?? '' }}
+                    </span>
+                </div>
+            @endforeach
+        </div>
+
+        @include('inventory._pager', ['paginator' => $logs])
+    @endif
 </div>
 @endsection

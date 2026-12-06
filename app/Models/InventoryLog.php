@@ -13,8 +13,16 @@ class InventoryLog extends Model
         'inventory_item_id',
         'type',
         'quantity',
+        'purchase_date',
+        'price',
         'note',
+        'used_for',
         'user_id',
+    ];
+
+    protected $casts = [
+        'purchase_date' => 'date',
+        'price' => 'integer',
     ];
 
     public function item()
@@ -25,5 +33,10 @@ class InventoryLog extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function getFlowLabelAttribute(): string
+    {
+        return $this->type === 'in' ? 'Barang Masuk' : 'Barang Keluar';
     }
 }

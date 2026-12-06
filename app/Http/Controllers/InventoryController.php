@@ -4,97 +4,266 @@ namespace App\Http\Controllers;
 
 use App\Models\InventoryItem;
 use App\Models\InventoryLog;
+use App\Models\TablePlanting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class InventoryController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $items = InventoryItem::orderBy('name')->paginate(10);
+        $group = (string) $request->query('grup', 'nutrisi_instalasi');
 
-        $summary = [
-            'total_items' => InventoryItem::count(),
-            'low_stock'   => InventoryItem::lowStock()->count(),
-            'in_month'    => InventoryLog::where('type', 'in')
-                                ->whereMonth('created_at', now()->month)
-                                ->whereYear('created_at', now()->year)
-                                ->sum('quantity'),
-            'out_month'   => InventoryLog::where('type', 'out')
-                                ->whereMonth('created_at', now()->month)
-                                ->whereYear('created_at', now()->year)
-                                ->sum('quantity'),
-        ];
+        if (! in_array($group, ['nutrisi_instalasi', 'benih', 'semua'], true)) {
+            $group = 'nutrisi_instalasi';
+        }
 
-        $lowStockItems = InventoryItem::lowStock()->get();
+        $q = trim((string) $request->query('q'));
 
-        return view('inventory.index', compact('items', 'summary', 'lowStockItems'));
+        $items = InventoryItem::query()
+            ->inGroup($group === 'semua' ? null : $group)
+            ->search($q)
+            ->orderBy('name')
+            ->paginate(10)
+            ->withQueryString();
+
+        $groupLabel = match ($group) {
+            'benih' => 'Benih Tanaman',
+            'semua' => 'Semua Barang',
+            default => 'Nutrisi & Instalasi',
+        };
+
+        return view('inventory.index', compact('items', 'group', 'groupLabel', 'q'));
     }
 
     public function create()
     {
-        return view('inventory.create');
+        $categories = InventoryItem::CATEGORIES;
+        $units = InventoryItem::UNITS;
+        $lastLog = InventoryLog::with('item')->latest()->first();
+
+        return view('inventory.create', compact('categories', 'units', 'lastLog'));
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
-            'name'        => 'required|string|max:255',
-            'sku'         => 'required|string|max:100|unique:inventory_items,sku',
-            'unit'        => 'required|string|max:50',
-            'stock'       => 'required|integer|min:0',
-            'min_stock'   => 'required|integer|min:0',
-            'description' => 'nullable|string',
+            'name' => ['required', 'string', 'max:255'],
+            'category' => ['required', Rule::in(array_keys(InventoryItem::CATEGORIES))],
+            'quantity' => ['required', 'integer', 'min:1'],
+            'unit' => ['required', Rule::in(InventoryItem::UNITS)],
+            'purchase_date' => ['required', 'date'],
+            'price' => ['nullable', 'integer', 'min:0'],
+            'note' => ['nullable', 'string', 'max:200'],
+        ], [
+            'name.required' => 'Nama barang wajib diisi.',
+            'category.required' => 'Kategori barang wajib dipilih.',
+            'quantity.required' => 'Jumlah masuk wajib diisi.',
+            'quantity.min' => 'Jumlah masuk minimal 1.',
+            'unit.required' => 'Satuan wajib dipilih.',
+            'unit.in' => 'Satuan yang dipilih tidak valid.',
+            'purchase_date.required' => 'Tanggal pembelian wajib diisi.',
+            'purchase_date.date' => 'Tanggal pembelian tidak valid.',
         ]);
 
         DB::transaction(function () use ($data) {
-            $item = InventoryItem::create($data);
+            $item = InventoryItem::query()
+                ->whereRaw('LOWER(name) = ?', [mb_strtolower($data['name'])])
+                ->first();
 
-            // Catat stok awal sebagai mutasi masuk
-            if ($item->stock > 0) {
-                InventoryLog::create([
-                    'inventory_item_id' => $item->id,
-                    'type'              => 'in',
-                    'quantity'          => $item->stock,
-                    'note'              => 'Stok awal',
-                    'user_id'           => auth()->id(),
+            if ($item) {
+                $item->update([
+                    'category' => $data['category'],
+                    'unit' => $data['unit'],
+                ]);
+            } else {
+                $item = InventoryItem::create([
+                    'name' => $data['name'],
+                    'category' => $data['category'],
+                    'sku' => $this->makeSku($data['category']),
+                    'unit' => $data['unit'],
+                    'stock' => 0,
+                    'min_stock' => 1,
                 ]);
             }
+
+            $item->increment('stock', (int) $data['quantity']);
+
+            InventoryLog::create([
+                'inventory_item_id' => $item->id,
+                'type' => 'in',
+                'quantity' => (int) $data['quantity'],
+                'purchase_date' => $data['purchase_date'],
+                'price' => $data['price'] ?? null,
+                'note' => ($data['note'] ?? null) ?: 'Pembelian barang',
+                'user_id' => auth()->id(),
+            ]);
         });
 
-        return redirect()->route('inventory.index')
-            ->with('success', 'Item inventaris berhasil ditambahkan.');
+        return redirect()
+            ->route('inventory.index')
+            ->with('success', 'Pembelian ' . $data['name'] . ' berhasil disimpan. Stok diperbarui otomatis.');
     }
 
-    public function edit(InventoryItem $inventory)
+    public function stok(Request $request, InventoryItem $inventory)
     {
-        return view('inventory.edit', ['item' => $inventory]);
+        $mode = $request->query('mode') === 'kurang' ? 'kurang' : 'tambah';
+
+        $usageOptions = TablePlanting::query()
+            ->with('plantingTable')
+            ->where('status', 'aktif')
+            ->get()
+            ->map(function (TablePlanting $planting) {
+                $meja = str_replace('MEJA-', 'Meja ', (string) $planting->plantingTable?->kode_meja);
+
+                return trim($meja . ' - ' . $planting->nama_tanaman);
+            })
+            ->filter()
+            ->unique()
+            ->values();
+
+        if ($usageOptions->isEmpty()) {
+            $usageOptions = collect(['Perawatan umum']);
+        }
+
+        return view('inventory.stok', [
+            'item' => $inventory,
+            'mode' => $mode,
+            'usageOptions' => $usageOptions,
+        ]);
     }
 
-    public function update(Request $request, InventoryItem $inventory)
+    public function updateStok(Request $request, InventoryItem $inventory)
     {
-        // Stok tidak diubah di sini, hanya lewat mutasi stok (logs)
-        $data = $request->validate([
-            'name'        => 'required|string|max:255',
-            'sku'         => ['required', 'string', 'max:100',
-                              Rule::unique('inventory_items', 'sku')->ignore($inventory->id)],
-            'unit'        => 'required|string|max:50',
-            'min_stock'   => 'required|integer|min:0',
-            'description' => 'nullable|string',
+        $mode = $request->input('mode') === 'kurang' ? 'kurang' : 'tambah';
+
+        $rules = [
+            'quantity' => ['required', 'integer', 'min:1'],
+            'tanggal' => ['required', 'date'],
+            'note' => ['nullable', 'string', 'max:200'],
+        ];
+
+        if ($mode === 'kurang') {
+            $rules['used_for'] = ['required', 'string', 'max:255'];
+        }
+
+        $data = $request->validate($rules, [
+            'quantity.required' => 'Jumlah wajib diisi.',
+            'quantity.min' => 'Jumlah minimal 1.',
+            'tanggal.required' => 'Tanggal wajib diisi.',
+            'tanggal.date' => 'Tanggal tidak valid.',
+            'used_for.required' => 'Pilih penggunaan barang.',
         ]);
 
-        $inventory->update($data);
+        $quantity = (int) $data['quantity'];
 
-        return redirect()->route('inventory.index')
-            ->with('success', 'Data item berhasil diperbarui.');
+        if ($mode === 'kurang' && $quantity > (int) $inventory->stock) {
+            throw ValidationException::withMessages([
+                'quantity' => "Stok tidak mencukupi. Stok saat ini {$inventory->stock} {$inventory->unit}.",
+            ]);
+        }
+
+        DB::transaction(function () use ($inventory, $data, $mode, $quantity) {
+            $item = InventoryItem::lockForUpdate()->findOrFail($inventory->id);
+
+            $item->update([
+                'stock' => $mode === 'kurang'
+                    ? max(0, (int) $item->stock - $quantity)
+                    : (int) $item->stock + $quantity,
+            ]);
+
+            InventoryLog::create([
+                'inventory_item_id' => $item->id,
+                'type' => $mode === 'kurang' ? 'out' : 'in',
+                'quantity' => $quantity,
+                'purchase_date' => $data['tanggal'],
+                'note' => ($data['note'] ?? null) ?: ($mode === 'kurang' ? 'Pemakaian stok' : 'Penambahan stok'),
+                'used_for' => $mode === 'kurang' ? $data['used_for'] : null,
+                'user_id' => auth()->id(),
+            ]);
+        });
+
+        $message = $mode === 'kurang'
+            ? 'Pemakaian ' . $inventory->name . ' berhasil dicatat. Stok diperbarui.'
+            : 'Stok ' . $inventory->name . ' berhasil ditambahkan.';
+
+        return redirect()
+            ->route('inventory.index')
+            ->with('success', $message);
     }
 
-    public function destroy(InventoryItem $inventory)
+    public function laporan(Request $request)
     {
-        $inventory->delete(); // log ikut terhapus (cascadeOnDelete)
+        $flow = $request->query('aliran') === 'keluar' ? 'keluar' : 'masuk';
+        $start = $this->parseDate($request->query('dari'), now()->subDays(6));
+        $end = $this->parseDate($request->query('sampai'), now());
 
-        return redirect()->route('inventory.index')
-            ->with('success', 'Item inventaris berhasil dihapus.');
+        if ($start->greaterThan($end)) {
+            [$start, $end] = [$end, $start];
+        }
+
+        $type = $flow === 'keluar' ? 'out' : 'in';
+
+        $logs = InventoryLog::query()
+            ->with(['item', 'user'])
+            ->where('type', $type)
+            ->whereRaw(
+                'COALESCE(purchase_date, DATE(created_at)) BETWEEN ? AND ?',
+                [$start->toDateString(), $end->toDateString()]
+            )
+            ->orderByDesc(DB::raw('COALESCE(purchase_date, DATE(created_at))'))
+            ->orderByDesc('id')
+            ->get();
+
+        $flowLabel = $flow === 'keluar' ? 'Barang Keluar' : 'Barang Masuk';
+        $totalItems = $logs->count();
+        $totalQty = (int) $logs->sum('quantity');
+        $rentang = $start->translatedFormat('d M') . ' – ' . $end->translatedFormat('d M Y');
+
+        return view('inventory.laporan', compact(
+            'logs',
+            'flow',
+            'flowLabel',
+            'start',
+            'end',
+            'rentang',
+            'totalItems',
+            'totalQty'
+        ));
+    }
+
+    private function makeSku(string $category): string
+    {
+        $prefix = match ($category) {
+            'nutrisi' => 'NUT',
+            'benih' => 'BEN',
+            'media' => 'MED',
+            'alat' => 'ALT',
+            'instalasi' => 'INS',
+            default => 'INV',
+        };
+
+        do {
+            $sku = $prefix . '-' . strtoupper(Str::random(5));
+        } while (InventoryItem::where('sku', $sku)->exists());
+
+        return $sku;
+    }
+
+    private function parseDate(?string $value, Carbon $fallback): Carbon
+    {
+        if (! $value) {
+            return $fallback->copy()->startOfDay();
+        }
+
+        try {
+            return Carbon::parse($value)->startOfDay();
+        } catch (\Throwable) {
+            return $fallback->copy()->startOfDay();
+        }
     }
 }

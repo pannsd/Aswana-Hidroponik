@@ -20,7 +20,10 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::resource('inventory', InventoryController::class)->except(['show']);
+    Route::get('/inventory/laporan', [InventoryController::class, 'laporan'])->name('inventory.laporan');
+    Route::resource('inventory', InventoryController::class)->only(['index', 'create', 'store']);
+    Route::get('/inventory/{inventory}/stok', [InventoryController::class, 'stok'])->name('inventory.stok.edit');
+    Route::post('/inventory/{inventory}/stok', [InventoryController::class, 'updateStok'])->name('inventory.stok');
     Route::get('/inventory-logs', [InventoryLogController::class, 'index'])->name('inventory.logs');
     Route::post('/inventory-logs', [InventoryLogController::class, 'store'])->name('inventory.logs.store');
 
