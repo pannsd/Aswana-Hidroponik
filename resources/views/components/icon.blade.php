@@ -16,6 +16,8 @@
         'sprout' => '<path d="M12 22V10"/><path d="M12 10c0-3 2-5 5-5 0 3-2 5-5 5Z"/><path d="M12 13c0-2.5-1.7-4-4-4 0 2.5 1.7 4 4 4Z"/>',
         'scale' => '<path d="M12 3v18"/><path d="M5 21h14"/><path d="M6 7h12l2 5a4 4 0 0 1-8 0l2-5"/><path d="M6 7 4 12a4 4 0 0 0 8 0L10 7"/>',
         'user' => '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+        'users' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+        'key' => '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
         'check' => '<path d="m5 13 4 4L19 7"/>',
         'alert' => '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',
         'search' => '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',

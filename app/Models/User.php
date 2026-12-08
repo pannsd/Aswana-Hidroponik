@@ -15,6 +15,12 @@ class User extends Authenticatable
         'name',
         'password',
         'role',
+        'is_active',
+        'last_login_at',
+    ];
+
+    protected $attributes = [
+        'is_active' => true,
     ];
 
     protected $hidden = [
@@ -25,6 +31,8 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            'is_active' => 'boolean',
+            'last_login_at' => 'datetime',
             'password' => 'hashed',
         ];
     }

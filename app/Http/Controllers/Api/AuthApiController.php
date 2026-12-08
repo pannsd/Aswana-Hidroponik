@@ -55,6 +55,15 @@ class AuthApiController extends Controller
             ], 401);
         }
 
+        if (! $user->is_active) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Akun ini dinonaktifkan. Hubungi owner untuk mengaktifkan kembali.',
+            ], 403);
+        }
+
+        $user->forceFill(['last_login_at' => now()])->save();
+
         // Hapus token lama agar 1 device aktif & terbitkan token baru
         $user->tokens()->delete();
         $token = $user->createToken('mobile_auth_token')->plainTextToken;

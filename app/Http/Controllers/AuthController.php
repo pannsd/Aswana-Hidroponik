@@ -8,6 +8,7 @@ use App\Models\TablePlanting;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
@@ -29,10 +30,27 @@ class AuthController extends Controller
             'role.in' => 'Peran tidak valid.',
         ]);
 
+        $credentials['is_active'] = true;
+
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            $request->user()->forceFill(['last_login_at' => now()])->save();
             $request->session()->regenerate();
             return redirect()->intended(route('dashboard'))
                 ->with('success', 'Berhasil masuk sebagai ' . Auth::user()->name);
+        }
+
+        $inactiveUser = User::where('name', $credentials['name'])
+            ->where('role', $credentials['role'])
+            ->first();
+
+        if (
+            $inactiveUser
+            && ! $inactiveUser->is_active
+            && Hash::check($credentials['password'], $inactiveUser->password)
+        ) {
+            return back()->withErrors([
+                'name' => 'Akun ini dinonaktifkan. Hubungi owner untuk mengaktifkan kembali.',
+            ])->onlyInput('name', 'role');
         }
 
         return back()->withErrors([
@@ -60,6 +78,7 @@ class AuthController extends Controller
         ]);
 
         $user = User::create($validated);
+        $user->forceFill(['last_login_at' => now()])->save();
 
         Auth::login($user);
         $request->session()->regenerate();

@@ -17,7 +17,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/inventory/laporan', [InventoryController::class, 'laporan'])->name('inventory.laporan');
@@ -45,5 +45,9 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:owner')->group(function () {
         Route::resource('users', UserController::class)->except(['show']);
+        Route::patch('/users/{user}/status', [UserController::class, 'updateStatus'])
+            ->name('users.status');
+        Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])
+            ->name('users.reset-password');
     });
 });

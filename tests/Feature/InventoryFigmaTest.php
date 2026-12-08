@@ -138,6 +138,7 @@ class InventoryFigmaTest extends TestCase
             'inventory_item_id' => $item->id,
             'type' => 'out',
             'quantity' => 4,
+            'purchase_date' => '2026-12-05',
             'note' => 'Pemakaian',
         ]);
 
