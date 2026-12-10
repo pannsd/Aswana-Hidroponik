@@ -77,13 +77,10 @@ class AuthController extends Controller
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
-        $user = User::create($validated);
-        $user->forceFill(['last_login_at' => now()])->save();
+        User::create($validated);
 
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        return redirect()->route('dashboard')->with('success', 'Akun berhasil dibuat!');
+        return redirect()->route('login')
+            ->with('success', 'Akun berhasil dibuat! Silakan masuk.');
     }
 
     public function dashboard()
