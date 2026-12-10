@@ -19,7 +19,8 @@
                     <x-icon name="arrow-left" />
                 </a>
                 <span class="app-logo">
-                    <x-icon name="leaf" />
+                    <img src="{{ asset('images/Logo.png') }}" alt="Aswana Hidroponik"
+         style="width:100%;height:100%;object-fit:contain;">
                 </span>
                 <div>
                     <div class="app-title screen-title">@yield('screen')</div>
@@ -41,7 +42,8 @@
         @else
             <header class="app-header">
                 <span class="app-logo">
-                    <x-icon name="leaf" />
+                    <img src="{{ asset('images/Logo.png') }}" alt="Aswana Hidroponik"
+     style="width:100%;height:100%;object-fit:contain;">
                 </span>
                 <div>
                     <div class="app-title">Aswana Hidroponik</div>
