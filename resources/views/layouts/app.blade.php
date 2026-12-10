@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#0F4D33">
+    <meta name="theme-color" content="#063320">
     <title>@yield('title', 'Aswana Hidroponik')</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
@@ -18,10 +18,7 @@
                 <a href="@yield('back', route('dashboard'))" class="icon-btn" aria-label="Kembali">
                     <x-icon name="arrow-left" />
                 </a>
-                <span class="app-logo">
-                    <img src="{{ asset('images/Logo.png') }}" alt="Aswana Hidroponik"
-         style="width:100%;height:100%;max-width:44px;max-height:44px;object-fit:contain;">
-                </span>
+                <img src="{{ asset('images/Logo.png') }}" alt="Logo Aswana Hidroponik" class="app-logo">
                 <div>
                     <div class="app-title screen-title">@yield('screen')</div>
                     @hasSection('screenSub')
@@ -29,6 +26,17 @@
                     @endif
                 </div>
                 <div class="header-actions">
+                    @if (auth()->user()?->role === 'owner')
+                        <a href="{{ route('users.index') }}" class="icon-btn"
+                            aria-label="Manajemen pengguna" title="Manajemen pengguna">
+                            <x-icon name="users" />
+                        </a>
+                    @elseif (auth()->check())
+                        <span class="icon-btn" aria-label="Akun {{ auth()->user()->name }}"
+                            title="{{ auth()->user()->name }}">
+                            <x-icon name="user" />
+                        </span>
+                    @endif
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
                         <button type="submit" class="icon-btn" aria-label="Keluar" title="Keluar">
@@ -38,18 +46,26 @@
                 </div>
             </header>
 
-            <main class="app-content no-nav">
+            <main class="app-content {{ View::hasSection('withNav') ? '' : 'no-nav' }}">
         @else
             <header class="app-header">
-                <span class="app-logo">
-                    <img src="{{ asset('images/Logo.png') }}" alt="Aswana Hidroponik"
-         style="width:100%;height:100%;max-width:44px;max-height:44px;object-fit:contain;">
-                </span>
+                <img src="{{ asset('images/Logo.png') }}" alt="Logo Aswana Hidroponik" class="app-logo">
                 <div>
                     <div class="app-title">Aswana Hidroponik</div>
                     <div class="app-subtitle">@yield('page', 'Beranda')</div>
                 </div>
                 <div class="header-actions">
+                    @if (auth()->user()?->role === 'owner')
+                        <a href="{{ route('users.index') }}" class="icon-btn"
+                            aria-label="Manajemen pengguna" title="Manajemen pengguna">
+                            <x-icon name="users" />
+                        </a>
+                    @elseif (auth()->check())
+                        <span class="icon-btn" aria-label="Akun {{ auth()->user()->name }}"
+                            title="{{ auth()->user()->name }}">
+                            <x-icon name="user" />
+                        </span>
+                    @endif
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
                         <button type="submit" class="icon-btn" aria-label="Keluar" title="Keluar">
@@ -81,7 +97,7 @@
 
         @yield('fab')
 
-        @sectionMissing('screen')
+        @if (! View::hasSection('screen') || View::hasSection('withNav'))
             <nav class="bottom-nav">
                 <a href="{{ route('dashboard') }}"
                     class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -95,7 +111,7 @@
                 </a>
                 @if (auth()->user()?->role === 'owner')
                     <a href="{{ route('pesanan') }}"
-                        class="nav-item {{ request()->routeIs('pesanan') ? 'active' : '' }}">
+                        class="nav-item {{ request()->routeIs('pesanan*') ? 'active' : '' }}">
                         <span class="nav-ico"><x-icon name="receipt" /></span>
                         Pesanan
                     </a>

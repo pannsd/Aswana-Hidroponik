@@ -2,9 +2,7 @@
 
 @section('title', 'Pesanan - Aswana Hidroponik')
 @section('screen', 'Aswana Hidroponik')
-@section('screenSub', 'Pesanan')
-@section('back', route('dashboard'))
-@section('withNav', true)
+@section('withNav', '1')
 
 @section('fab')
     <a href="{{ route('pesanan.create') }}" class="fab" aria-label="Input Pesanan Baru">
@@ -13,135 +11,206 @@
 @endsection
 
 @section('content')
-    <!-- Filter tab -->
-    <div class="section">
-        <div class="chip-row">
-            @foreach ([
-                ['key' => 'semua', 'label' => 'Semua', 'count' => $hitung['semua']],
-                ['key' => 'proses', 'label' => 'Proses', 'count' => $hitung['proses']],
-                ['key' => 'selesai', 'label' => 'Selesai', 'count' => $hitung['selesai']],
-            ] as $tab)
-                <a href="{{ route('pesanan', ['status' => $tab['key']]) }}"
-                    class="chip {{ $filter === $tab['key'] ? 'active' : '' }}">
-                    {{ $tab['label'] }}
-                    <span class="count">{{ $tab['count'] }}</span>
-                </a>
-            @endforeach
+@include('orders._styles')
 
-            <a href="{{ route('pesanan', ['status' => 'laporan']) }}"
-                class="chip {{ $filter === 'laporan' ? 'active' : '' }}">
-                Laporan
-            </a>
+@php
+    $months = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+    $statusLabels = [
+        'perlu_dipersiapkan' => 'Perlu Dipersiapkan',
+        'diproses' => 'Diproses',
+        'selesai' => 'Selesai',
+        'dibatalkan' => 'Dibatalkan',
+    ];
+
+    $listUrl = function (array $overrides = []) use ($mode, $status, $q, $weekStart) {
+        $params = array_merge([
+            'mode' => $mode === 'laporan' ? 'laporan' : null,
+            'status' => $status !== 'semua' ? $status : null,
+            'q' => $q !== '' ? $q : null,
+            'minggu' => $mode === 'laporan' && $weekStart ? $weekStart->toDateString() : null,
+        ], $overrides);
+
+        return route('pesanan', array_filter($params, fn ($value) => $value !== null && $value !== ''));
+    };
+
+    $dateLabel = function ($value) use ($months) {
+        $date = \Carbon\Carbon::parse($value);
+
+        return $date->format('j').' '.$months[(int) $date->format('n')].' '.$date->format('Y');
+    };
+@endphp
+
+<div class="ord">
+    <form method="GET" action="{{ route('pesanan') }}" class="ord-search" role="search">
+        @if ($mode === 'laporan')
+            <input type="hidden" name="mode" value="laporan">
+            <input type="hidden" name="minggu" value="{{ $weekStart->toDateString() }}">
+        @endif
+        @if ($status !== 'semua')
+            <input type="hidden" name="status" value="{{ $status }}">
+        @endif
+        <div class="ord-search-box">
+            <x-icon name="search" />
+            <input type="search" name="q" value="{{ $q }}" placeholder="Cari nama pelanggan atau pesanan...">
         </div>
+        <a href="{{ route('pesanan') }}"
+            class="ord-filter {{ $mode === 'daftar' && $status === 'semua' && $q === '' ? 'on' : '' }}"
+            aria-label="Tampilkan semua pesanan" title="Tampilkan semua pesanan">
+            <x-icon name="tune" />
+        </a>
+    </form>
+
+    <div class="chip-row ord-chips">
+        <a href="{{ $listUrl(['mode' => null, 'status' => null, 'minggu' => null]) }}"
+            class="chip {{ $mode === 'daftar' && $status === 'semua' ? 'active' : '' }}">
+            Semua <span class="count">{{ $counts['semua'] }}</span>
+        </a>
+        <a href="{{ $listUrl(['mode' => null, 'status' => 'proses', 'minggu' => null]) }}"
+            class="chip {{ $mode === 'daftar' && $status === 'proses' ? 'active' : '' }}">
+            Proses <span class="count bad">{{ $counts['proses'] }}</span>
+        </a>
+        <a href="{{ $listUrl(['mode' => null, 'status' => 'selesai', 'minggu' => null]) }}"
+            class="chip {{ $mode === 'daftar' && $status === 'selesai' ? 'active' : '' }}">
+            Selesai <span class="count">{{ $counts['selesai'] }}</span>
+        </a>
+        <a href="{{ $listUrl(['mode' => 'laporan', 'status' => 'semua', 'minggu' => null]) }}"
+            class="chip {{ $mode === 'laporan' ? 'active' : '' }}">
+            Laporan
+        </a>
     </div>
 
-    <!-- Laporan omzet selesai hari ini -->
-    @if ($filter === 'laporan')
-        <div class="section">
-            <div class="dist">
-                <div class="label">Ringkasan Omzet — Selesai Hari Ini</div>
-                <div class="value-row">
-                    <span class="value">Rp {{ number_format($omzetSelesaiHariIni, 0, ',', '.') }}</span>
-                    <span class="hint">{{ $jumlahSelesaiHariIni }} pesanan diterima</span>
+    @if ($mode === 'laporan')
+        <div class="ord-report">
+            <div class="ord-report-head">
+                <span class="ord-report-ico"><x-icon name="calendar" /></span>
+                <div>
+                    <h2>Laporan Mingguan</h2>
+                    <p>Ringkasan penggunaan barang selama 1 minggu terakhir</p>
+                </div>
+            </div>
+
+            <form method="GET" action="{{ route('pesanan') }}" class="ord-period">
+                <input type="hidden" name="mode" value="laporan">
+                @if ($status !== 'semua')
+                    <input type="hidden" name="status" value="{{ $status }}">
+                @endif
+                @if ($q !== '')
+                    <input type="hidden" name="q" value="{{ $q }}">
+                @endif
+                <x-icon name="calendar" />
+                <span>{{ $periodShort }}</span>
+                <x-icon name="chevron-right" class="ord-period-chev" />
+                <input type="date" name="minggu" value="{{ $weekStart->toDateString() }}"
+                    aria-label="Pilih minggu laporan" onchange="this.form.submit()">
+            </form>
+
+            <div class="ord-metrics">
+                <div class="ord-metric">
+                    <span>Total Pesanan</span>
+                    <b>{{ number_format($summary['total'], 0, ',', '.') }}</b>
+                    <small>pesanan</small>
+                </div>
+                <div class="ord-metric">
+                    <span>Total Nilai Pesanan</span>
+                    <b>Rp {{ number_format($summary['nilai'], 0, ',', '.') }}</b>
                 </div>
             </div>
         </div>
     @endif
 
-    <!-- Kartu ringkasan -->
-    <div class="section">
-        <div class="section-head">
-            <div class="section-title">Distribusi Panen Hari Ini</div>
-            <div class="spacer"></div>
-            <span class="pill green">Hari ini</span>
+    <div class="ord-list-head">
+        <div class="ord-list-title">
+            <x-icon name="receipt" />
+            Riwayat Pesanan
         </div>
 
-        <div class="summary-grid">
-            <div class="summary-card">
-                <div class="summary-top">
-                    <span class="soft-icon" style="background: rgba(46,125,91,.12); color: var(--green600)">
-                        <x-icon name="receipt" />
-                    </span>
-                    <div class="spacer"></div>
-                    <span class="pill green">Order</span>
-                </div>
-                <div class="summary-value">{{ $pesananHariIni }} Order</div>
-                <div class="summary-label">Total Pesanan</div>
-            </div>
-
-            <div class="summary-card">
-                <div class="summary-top">
-                    <span class="soft-icon" style="background: rgba(217,138,31,.12); color: var(--amber)">
-                        <x-icon name="scale" />
-                    </span>
-                    <div class="spacer"></div>
-                    <span class="pill amber">Rp</span>
-                </div>
-                <div class="summary-value">Rp {{ number_format($omzetHariIni, 0, ',', '.') }}</div>
-                <div class="summary-label">Total Omzet</div>
-            </div>
-        </div>
+        <form method="GET" action="{{ route('pesanan') }}" class="ord-select">
+            @if ($mode === 'laporan')
+                <input type="hidden" name="mode" value="laporan">
+                <input type="hidden" name="minggu" value="{{ $weekStart->toDateString() }}">
+            @endif
+            @if ($q !== '')
+                <input type="hidden" name="q" value="{{ $q }}">
+            @endif
+            <select name="status" aria-label="Filter status pesanan" onchange="this.form.submit()">
+                <option value="semua" {{ $status === 'semua' ? 'selected' : '' }}>Semua Status</option>
+                <option value="proses" {{ $status === 'proses' ? 'selected' : '' }}>Proses</option>
+                <option value="selesai" {{ $status === 'selesai' ? 'selected' : '' }}>Selesai</option>
+                <option value="dibatalkan" {{ $status === 'dibatalkan' ? 'selected' : '' }}>Dibatalkan</option>
+            </select>
+            <x-icon name="chevron-right" />
+        </form>
     </div>
 
-    <div class="section-label">
-        <x-icon name="receipt" />
-        Daftar Pesanan
-    </div>
-
-    @forelse ($orders as $order)
-        @php
-            $selesai = $order->status === 'selesai';
-            $kode = '#ORD-' . str_pad((string) $order->id, 4, '0', STR_PAD_LEFT);
-            $waktu = substr((string) $order->jam_pesanan, 0, 5);
-            $tanggal = \Illuminate\Support\Carbon::parse($order->tanggal_pesanan)->translatedFormat('d M Y');
-        @endphp
-
-        <article class="table-card">
-            <div class="table-top">
-                <div style="flex: 1; min-width: 0">
-                    <div class="table-code">{{ $kode }}</div>
-                    <div class="table-desc">{{ $waktu }} &bull; {{ $tanggal }} WIB</div>
-                </div>
-                <span class="pill {{ $selesai ? 'green' : 'amber' }}">
-                    {{ $selesai ? 'Selesai & Diterima' : 'Proses' }}
-                </span>
-            </div>
-
-            <div style="margin-top: 8px">
-                <div class="plant-name">{{ $order->nama_penerima }}</div>
-                <div class="plant-qty" style="margin-top: 2px">{{ $order->nama_pesanan }}</div>
-            </div>
-
-            <div class="plant-box">
-                @foreach ($order->items as $item)
-                    <div class="row between" style="padding: 2px 0">
-                        <span>{{ $item->nama_tanaman }}</span>
-                        <b>{{ $item->jumlah_ikat }} Ikat</b>
-                    </div>
-                @endforeach
-
-                <div class="row between" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line)">
-                    <span class="text-muted">Harga Total</span>
-                    <b>Rp {{ number_format($order->total_harga, 0, ',', '.') }}</b>
-                </div>
-            </div>
-
-            @unless ($selesai)
-                <form action="{{ route('pesanan.status', $order) }}" method="POST" style="margin-top: 10px">
-                    @csrf
-                    @method('PATCH')
-                    <input type="hidden" name="status" value="selesai">
-                    <button type="submit" class="btn block">✓ Konfirmasi Sampai</button>
-                </form>
-            @endunless
-        </article>
-    @empty
+    @if ($orders->isEmpty())
         <div class="card empty">
             <span class="soft-icon" style="background: rgba(107,127,114,.12); color: var(--muted)">
                 <x-icon name="receipt" />
             </span>
-            <h3>Belum ada pesanan</h3>
-            <p>Tekan tombol + untuk mencatat pesanan baru.</p>
+            <h3>{{ $q !== '' ? 'Pesanan tidak ditemukan' : 'Belum ada pesanan' }}</h3>
+            <p>
+                {{ $q !== ''
+                    ? 'Coba kata kunci lain atau ubah filter status pesanan.'
+                    : 'Catat pesanan pelanggan pertama untuk mulai menjadwalkan packing dan distribusi.' }}
+            </p>
+            @if ($q === '' && $mode === 'daftar')
+                <a href="{{ route('pesanan.create') }}" class="btn">
+                    <x-icon name="plus" />
+                    Input Pesanan
+                </a>
+            @endif
         </div>
-    @endforelse
+    @else
+        @foreach ($orders as $order)
+            @php
+                $statusKey = $order->status;
+                $badgeClass = 'ord-badge-'.(isset($statusLabels[$statusKey]) ? $statusKey : 'perlu_dipersiapkan');
+                $date = \Carbon\Carbon::parse($order->tanggal_pesanan);
+            @endphp
+
+            <article class="ord-card">
+                <div class="ord-info">
+                    <div class="ord-headline">
+                        <span class="ord-code">#ORD-{{ str_pad((string) $order->id, 4, '0', STR_PAD_LEFT) }}</span>
+                        <span class="ord-name">{{ $order->nama_penerima }}</span>
+                    </div>
+                    <div class="ord-items">
+                        {{ $order->items->map(fn ($item) => $item->nama_tanaman.' ('.$item->jumlah_ikat.')')->implode(', ') ?: $order->nama_pesanan }}
+                    </div>
+                    <div class="ord-date">
+                        <x-icon name="calendar" />
+                        <span>{{ $dateLabel($order->tanggal_pesanan) }} &bull; {{ substr($order->jam_pesanan, 0, 5) }} WIB</span>
+                    </div>
+                </div>
+
+                <div class="ord-side">
+                    <div class="ord-price">Rp {{ number_format($order->total_harga, 0, ',', '.') }}</div>
+                    <form method="POST" action="{{ route('pesanan.status', $order) }}" class="ord-status">
+                        @csrf
+                        @method('PATCH')
+                        <select name="status" id="ord-status-{{ $order->id }}"
+                            class="ord-badge {{ $badgeClass }}"
+                            aria-label="Ubah status pesanan ini" onchange="this.form.submit()">
+                            @foreach ($statusLabels as $value => $label)
+                                <option value="{{ $value }}" {{ $statusKey === $value ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </form>
+                </div>
+
+                <label class="ord-chev" for="ord-status-{{ $order->id }}" aria-hidden="true">
+                    <x-icon name="chevron-right" />
+                </label>
+            </article>
+        @endforeach
+    @endif
+
+    @if ($mode === 'laporan')
+        <div class="ord-note">
+            <x-icon name="info" />
+            <p>Laporan ini menampilkan riwayat pesanan pelanggan selama periode {{ $periodLong }}.</p>
+        </div>
+    @endif
+</div>
 @endsection

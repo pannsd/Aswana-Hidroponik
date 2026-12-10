@@ -41,21 +41,13 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/plantings/{planting}/harvest', [TablePlantingController::class, 'harvest'])->name('plantings.harvest');
     Route::delete('/plantings/{planting}', [TablePlantingController::class, 'destroy'])->name('plantings.destroy');
 
-
-    // Modul Pesanan Konsumen (Anggota 1)
-    Route::get('/pesanan', [OrderController::class, 'index'])->name('pesanan');
-    Route::get('/pesanan/create', [OrderController::class, 'create'])->name('pesanan.create');
-    Route::post('/pesanan/create/item', [OrderController::class, 'addItem'])->name('pesanan.item.add');
-    Route::post('/pesanan/create/item/remove', [OrderController::class, 'removeItem'])->name('pesanan.item.remove');
-    Route::post('/pesanan', [OrderController::class, 'store'])->name('pesanan.store');
-    Route::patch('/pesanan/{order}/status', [OrderController::class, 'updateStatus'])->name('pesanan.status');
-
     Route::redirect('/inventaris', '/inventory')->name('inventaris');
 
-    // Manajemen User (Khusus Owner)
+    // Manajemen User & Pesanan (Khusus Owner)
     Route::middleware('role:owner')->group(function () {
         // Modul Pesanan Konsumen (Anggota 1)
         Route::get('/pesanan', [OrderController::class, 'index'])->name('pesanan');
+        Route::get('/pesanan/create', [OrderController::class, 'create'])->name('pesanan.create');
         Route::post('/pesanan', [OrderController::class, 'store'])->name('pesanan.store');
         Route::patch('/pesanan/{order}/status', [OrderController::class, 'updateStatus'])->name('pesanan.status');
 
