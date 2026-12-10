@@ -79,6 +79,24 @@ class UserManagementTest extends TestCase
         ]);
     }
 
+    public function test_owner_dan_pekerja_memakai_dashboard_berbeda(): void
+    {
+        $owner = $this->owner();
+        $pekerja = $this->worker();
+
+        $this->actingAs($owner)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Tren Penjualan')
+            ->assertSee('Laporan Distribusi');
+
+        $this->actingAs($pekerja)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('Tren Penjualan')
+            ->assertSee('Ringkasan Hari Ini');
+    }
+
     public function test_pekerja_tidak_melihat_menu_pesanan(): void
     {
         $worker = $this->worker();

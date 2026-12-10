@@ -139,7 +139,9 @@ class AuthController extends Controller
         $totalItems = InventoryItem::count();
         $lowStockCount = InventoryItem::lowStock()->count();
 
-        return view('dashboard', compact(
+        $view = auth()->user()?->role === 'owner' ? 'dashboard' : 'dashboard-pekerja';
+
+        return view($view, compact(
             'totalUsers',
             'totalOwner',
             'totalPekerja',
