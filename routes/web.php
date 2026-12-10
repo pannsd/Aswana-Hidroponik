@@ -43,6 +43,9 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // Modul Pesanan Konsumen (Anggota 1)
     Route::get('/pesanan', [OrderController::class, 'index'])->name('pesanan');
+    Route::get('/pesanan/create', [OrderController::class, 'create'])->name('pesanan.create');
+    Route::post('/pesanan/create/item', [OrderController::class, 'addItem'])->name('pesanan.item.add');
+    Route::post('/pesanan/create/item/remove', [OrderController::class, 'removeItem'])->name('pesanan.item.remove');
     Route::post('/pesanan', [OrderController::class, 'store'])->name('pesanan.store');
     Route::patch('/pesanan/{order}/status', [OrderController::class, 'updateStatus'])->name('pesanan.status');
 

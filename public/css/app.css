@@ -1534,3 +1534,162 @@ svg {
     color: var(--red);
 }
 
+/* ==========================================================================
+   Tipografi & warna global — Aswana Hidroponik
+   Headline: Poppins 700 (20–28px) | Body: Inter 400 (13–20px)
+   Label/Tombol/Tab/Badge: Inter 600 (12–16px)
+   ========================================================================== */
+
+:root {
+    --bg: #E5F1E8;
+    --page: #D5E6D9;
+    --green900: #063320;
+    --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-headline: 'Poppins', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-headline {
+    font-family: var(--font-headline);
+    font-weight: 700;
+}
+
+.font-sans {
+    font-family: var(--font);
+}
+
+body {
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 400;
+}
+
+/* Headline / judul utama / judul kartu */
+.app-title,
+.screen-title,
+.section-title,
+.welcome h2,
+.summary-value,
+.user-summary-value,
+.table-code,
+.plant-name,
+.user-meta b,
+.history-meta b,
+.empty h3,
+.info-head b,
+.list-row .txt b,
+.section-label {
+    font-family: var(--font-headline);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1.15;
+    letter-spacing: -0.3px;
+}
+
+.dist .value {
+    font-family: var(--font-headline);
+    font-weight: 700;
+    font-size: 28px;
+}
+
+/* Body / deskripsi / input */
+.app-subtitle,
+.section-sub,
+.welcome p,
+.dist .hint,
+.chart-day,
+.chart-tip small,
+.plant-qty,
+.plant-dates,
+.table-desc,
+.hint-line,
+.note,
+.counter,
+.text-sm,
+.list-row .txt small,
+.user-meta small,
+.history-meta small,
+.temp-password-head small,
+.temp-password > small,
+.field .hint,
+.empty p,
+.info-card p,
+.alert,
+.summary-label,
+.user-summary-label,
+.capacity-box {
+    font-family: var(--font);
+    font-weight: 400;
+    font-size: 13px;
+}
+
+.field input,
+.field select,
+.field textarea,
+.user-search-input input {
+    font-family: var(--font);
+    font-weight: 400;
+    font-size: 13px;
+}
+
+/* Label / tombol / tab / badge / sub-label form */
+.field label,
+.field .err,
+.btn,
+.btn.sm,
+.btn.xs,
+.chip,
+.chip .count,
+.pill,
+.nav-item,
+.nav-item.active,
+.table-actions,
+.capacity-box span,
+.capacity-box b,
+.form-actions .link,
+.history-actions button,
+.dist .label,
+.chart-tip b,
+.chart-day.hl {
+    font-family: var(--font);
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.btn {
+    font-size: 13px;
+}
+
+.btn.sm {
+    font-size: 12px;
+}
+
+.btn.xs {
+    font-size: 12px;
+}
+
+.chip,
+.pill,
+.nav-item {
+    font-size: 12px;
+}
+
+.chart-day,
+.chart-tip small {
+    font-size: 12px;
+}
+
+.summary-card {
+    min-height: 116px;
+}
+
+/* Logo berupa gambar di header (menggantikan ikon daun) */
+img.app-logo {
+    object-fit: contain;
+    padding: 4px;
+    background: #fff;
+}
+
+.icon-btn[aria-label^='Akun'] {
+    cursor: default;
+}
+

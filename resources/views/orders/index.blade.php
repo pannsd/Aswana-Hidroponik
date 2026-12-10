@@ -1,61 +1,147 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pesanan - Aswana Hidroponik</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-[#E5F1E8] min-h-screen p-4">
-    <div class="max-w-md mx-auto bg-white rounded-3xl shadow-lg p-6">
-        <div class="flex items-center justify-between mb-5">
-            <h1 class="text-xl font-bold text-[#063320]">Daftar Pesanan</h1>
-            <a href="{{ route('dashboard') }}" class="text-sm text-emerald-700 font-semibold">&larr; Dashboard</a>
-        </div>
+@extends('layouts.app')
 
-        @if(session('success'))
-            <div class="mb-4 p-3 rounded-xl bg-emerald-100 text-emerald-800 text-sm">
-                {{ session('success') }}
-            </div>
-        @endif
+@section('title', 'Pesanan - Aswana Hidroponik')
+@section('screen', 'Aswana Hidroponik')
+@section('screenSub', 'Pesanan')
+@section('back', route('dashboard'))
+@section('withNav', true)
 
-        <!-- Tambah Pesanan Cepat -->
-        <form action="{{ route('pesanan.store') }}" method="POST" class="space-y-3 mb-6 bg-slate-50 p-4 rounded-2xl">
-            @csrf
-            <input type="text" name="customer_name" placeholder="Nama Pemesan" required class="w-full px-3 py-2 rounded-xl border text-sm">
-            <div class="grid grid-cols-2 gap-2">
-                <input type="date" name="order_date" value="{{ date('Y-m-d') }}" required class="w-full px-3 py-2 rounded-xl border text-sm">
-                <input type="number" name="total_price" placeholder="Total Harga (Rp)" required class="w-full px-3 py-2 rounded-xl border text-sm">
-            </div>
-            <input type="hidden" name="status" value="pending">
-            <button type="submit" class="w-full bg-[#063320] text-white font-semibold py-2.5 rounded-xl text-sm">
-                + Simpan Pesanan
-            </button>
-        </form>
+@section('fab')
+    <a href="{{ route('pesanan.create') }}" class="fab" aria-label="Input Pesanan Baru">
+        <x-icon name="plus" />
+    </a>
+@endsection
 
-        <!-- List Pesanan -->
-        <div class="space-y-3">
-            @forelse($orders as $order)
-                <div class="p-4 border rounded-2xl flex items-center justify-between">
-                    <div>
-                        <p class="font-bold text-slate-800">{{ $order->customer_name }}</p>
-                        <p class="text-xs text-slate-500">{{ $order->order_date }} &bull; Rp {{ number_format($order->total_price, 0, ',', '.') }}</p>
-                    </div>
-                    <form action="{{ route('pesanan.status', $order->id) }}" method="POST">
-                        @csrf
-                        @method('PATCH')
-                        <select name="status" onchange="this.form.submit()" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border bg-emerald-50 text-emerald-800">
-                            <option value="pending" {{ $order->status == 'pending' ? 'selected' : '' }}>Pending</option>
-                            <option value="processed" {{ $order->status == 'processed' ? 'selected' : '' }}>Diproses</option>
-                            <option value="completed" {{ $order->status == 'completed' ? 'selected' : '' }}>Selesai</option>
-                            <option value="cancelled" {{ $order->status == 'cancelled' ? 'selected' : '' }}>Batal</option>
-                        </select>
-                    </form>
-                </div>
-            @empty
-                <p class="text-center text-sm text-slate-400 py-6">Belum ada data pesanan.</p>
-            @endforelse
+@section('content')
+    <!-- Filter tab -->
+    <div class="section">
+        <div class="chip-row">
+            @foreach ([
+                ['key' => 'semua', 'label' => 'Semua', 'count' => $hitung['semua']],
+                ['key' => 'proses', 'label' => 'Proses', 'count' => $hitung['proses']],
+                ['key' => 'selesai', 'label' => 'Selesai', 'count' => $hitung['selesai']],
+            ] as $tab)
+                <a href="{{ route('pesanan', ['status' => $tab['key']]) }}"
+                    class="chip {{ $filter === $tab['key'] ? 'active' : '' }}">
+                    {{ $tab['label'] }}
+                    <span class="count">{{ $tab['count'] }}</span>
+                </a>
+            @endforeach
+
+            <a href="{{ route('pesanan', ['status' => 'laporan']) }}"
+                class="chip {{ $filter === 'laporan' ? 'active' : '' }}">
+                Laporan
+            </a>
         </div>
     </div>
-</body>
-</html>
+
+    <!-- Laporan omzet selesai hari ini -->
+    @if ($filter === 'laporan')
+        <div class="section">
+            <div class="dist">
+                <div class="label">Ringkasan Omzet — Selesai Hari Ini</div>
+                <div class="value-row">
+                    <span class="value">Rp {{ number_format($omzetSelesaiHariIni, 0, ',', '.') }}</span>
+                    <span class="hint">{{ $jumlahSelesaiHariIni }} pesanan diterima</span>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    <!-- Kartu ringkasan -->
+    <div class="section">
+        <div class="section-head">
+            <div class="section-title">Distribusi Panen Hari Ini</div>
+            <div class="spacer"></div>
+            <span class="pill green">Hari ini</span>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="summary-top">
+                    <span class="soft-icon" style="background: rgba(46,125,91,.12); color: var(--green600)">
+                        <x-icon name="receipt" />
+                    </span>
+                    <div class="spacer"></div>
+                    <span class="pill green">Order</span>
+                </div>
+                <div class="summary-value">{{ $pesananHariIni }} Order</div>
+                <div class="summary-label">Total Pesanan</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-top">
+                    <span class="soft-icon" style="background: rgba(217,138,31,.12); color: var(--amber)">
+                        <x-icon name="scale" />
+                    </span>
+                    <div class="spacer"></div>
+                    <span class="pill amber">Rp</span>
+                </div>
+                <div class="summary-value">Rp {{ number_format($omzetHariIni, 0, ',', '.') }}</div>
+                <div class="summary-label">Total Omzet</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-label">
+        <x-icon name="receipt" />
+        Daftar Pesanan
+    </div>
+
+    @forelse ($orders as $order)
+        @php
+            $selesai = $order->status === 'selesai';
+            $kode = '#ORD-' . str_pad((string) $order->id, 4, '0', STR_PAD_LEFT);
+            $waktu = substr((string) $order->jam_pesanan, 0, 5);
+            $tanggal = \Illuminate\Support\Carbon::parse($order->tanggal_pesanan)->translatedFormat('d M Y');
+        @endphp
+
+        <article class="table-card">
+            <div class="table-top">
+                <div style="flex: 1; min-width: 0">
+                    <div class="table-code">{{ $kode }}</div>
+                    <div class="table-desc">{{ $waktu }} &bull; {{ $tanggal }} WIB</div>
+                </div>
+                <span class="pill {{ $selesai ? 'green' : 'amber' }}">
+                    {{ $selesai ? 'Selesai & Diterima' : 'Proses' }}
+                </span>
+            </div>
+
+            <div style="margin-top: 8px">
+                <div class="plant-name">{{ $order->nama_penerima }}</div>
+                <div class="plant-qty" style="margin-top: 2px">{{ $order->nama_pesanan }}</div>
+            </div>
+
+            <div class="plant-box">
+                @foreach ($order->items as $item)
+                    <div class="row between" style="padding: 2px 0">
+                        <span>{{ $item->nama_tanaman }}</span>
+                        <b>{{ $item->jumlah_ikat }} Ikat</b>
+                    </div>
+                @endforeach
+
+                <div class="row between" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line)">
+                    <span class="text-muted">Harga Total</span>
+                    <b>Rp {{ number_format($order->total_harga, 0, ',', '.') }}</b>
+                </div>
+            </div>
+
+            @unless ($selesai)
+                <form action="{{ route('pesanan.status', $order) }}" method="POST" style="margin-top: 10px">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="status" value="selesai">
+                    <button type="submit" class="btn block">✓ Konfirmasi Sampai</button>
+                </form>
+            @endunless
+        </article>
+    @empty
+        <div class="card empty">
+            <span class="soft-icon" style="background: rgba(107,127,114,.12); color: var(--muted)">
+                <x-icon name="receipt" />
+            </span>
+            <h3>Belum ada pesanan</h3>
+            <p>Tekan tombol + untuk mencatat pesanan baru.</p>
+        </div>
+    @endforelse
+@endsection
