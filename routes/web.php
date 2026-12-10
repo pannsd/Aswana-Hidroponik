@@ -3,13 +3,18 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\InventoryLogController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PlantingTableController;
 use App\Http\Controllers\TablePlantingController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('login'));
+// Halaman Pembuka (Tampilan Utama)
+Route::get('/', function () {
+    return view('welcome');
+})->name('welcome');
 
+// Guest Routes (Belum Login)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
@@ -20,6 +25,8 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Modul Inventaris & Stok (Anggota 3)
     Route::get('/inventory/laporan', [InventoryController::class, 'laporan'])->name('inventory.laporan');
     Route::resource('inventory', InventoryController::class)->only(['index', 'create', 'store']);
     Route::get('/inventory/{inventory}/stok', [InventoryController::class, 'stok'])->name('inventory.stok.edit');
@@ -36,12 +43,12 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::redirect('/inventaris', '/inventory')->name('inventaris');
 
+    // Manajemen User (Khusus Owner)
     Route::middleware('role:owner')->group(function () {
-        Route::view('/pesanan', 'soon', [
-            'heading' => 'Pesanan',
-            'icon' => 'receipt',
-            'message' => 'Modul Pesanan akan tampil di sini setelah terhubung dengan data pesanan.',
-        ])->name('pesanan');
+        // Modul Pesanan Konsumen (Anggota 1)
+        Route::get('/pesanan', [OrderController::class, 'index'])->name('pesanan');
+        Route::post('/pesanan', [OrderController::class, 'store'])->name('pesanan.store');
+        Route::patch('/pesanan/{order}/status', [OrderController::class, 'updateStatus'])->name('pesanan.status');
 
         Route::resource('users', UserController::class)->except(['show']);
         Route::patch('/users/{user}/status', [UserController::class, 'updateStatus'])
