@@ -11,10 +11,16 @@ class EnsureUserHasRole
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         if (! $request->user() || ! in_array($request->user()->role, $roles, true)) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Akses ditolak. Endpoint ini khusus untuk: ' . implode(', ', $roles),
-            ], 403);
+            $message = 'Akses ditolak. Halaman ini khusus untuk: ' . implode(', ', $roles) . '.';
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => $message,
+                ], 403);
+            }
+
+            return redirect()->route('dashboard')->with('error', $message);
         }
 
         return $next($request);

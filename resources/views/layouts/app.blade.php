@@ -27,6 +27,14 @@
                         <div class="app-subtitle">@yield('screenSub')</div>
                     @endif
                 </div>
+                <div class="header-actions">
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="icon-btn" aria-label="Keluar" title="Keluar">
+                            <x-icon name="logout" />
+                        </button>
+                    </form>
+                </div>
             </header>
 
             <main class="app-content no-nav">
@@ -38,6 +46,20 @@
                 <div>
                     <div class="app-title">Aswana Hidroponik</div>
                     <div class="app-subtitle">@yield('page', 'Beranda')</div>
+                </div>
+                <div class="header-actions">
+                    @if (auth()->user()?->role === 'owner')
+                        <a href="{{ route('users.index') }}" class="icon-btn"
+                            aria-label="Manajemen pengguna" title="Manajemen pengguna">
+                            <x-icon name="users" />
+                        </a>
+                    @endif
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="icon-btn" aria-label="Keluar" title="Keluar">
+                            <x-icon name="logout" />
+                        </button>
+                    </form>
                 </div>
             </header>
 

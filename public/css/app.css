@@ -1028,7 +1028,165 @@ svg {
 .user-actions {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.user-actions form {
+    margin: 0;
+}
+
+.user-row {
+    flex-wrap: wrap;
+}
+
+.user-meta {
+    flex: 1 1 150px;
+    min-width: 150px;
+}
+
+.user-meta b .pill {
+    margin-left: 4px;
+}
+
+.avatar.muted {
+    background: var(--red-soft);
+    color: var(--red);
+}
+
+/* Header: aksi cepat (manajemen pengguna & keluar) */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+}
+
+/* Ringkasan & pencarian pengguna */
+.user-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
+    margin-bottom: 10px;
+}
+
+.user-summary .card {
+    padding: 11px 12px;
+}
+
+.user-summary-label {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.user-summary-value {
+    margin-top: 3px;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--ink);
+}
+
+.user-summary-value.green {
+    color: var(--green700);
+}
+
+.user-summary-value.red {
+    color: var(--red);
+}
+
+.user-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.user-search-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--muted);
+}
+
+.user-search-input svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+}
+
+.user-search-input input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--ink);
+}
+
+/* Password sementara hasil reset */
+.temp-password {
+    margin-bottom: 12px;
+    padding: 13px;
+    border: 1px solid var(--green100);
+    border-radius: var(--radius);
+    background: var(--green50);
+}
+
+.temp-password-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.temp-password-head .soft-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+}
+
+.temp-password-head b {
+    display: block;
+    font-size: 12px;
+}
+
+.temp-password-head small {
+    font-size: 9.5px;
+    color: var(--muted);
+}
+
+.temp-password code {
+    display: block;
+    padding: 10px;
+    border: 1px dashed var(--green100);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--green900);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-align: center;
+    user-select: all;
+}
+
+.temp-password > small {
+    display: block;
+    margin-top: 8px;
+    font-size: 9.5px;
+    color: var(--muted);
 }
 
 /* --------------------------------------------------------------------------
