@@ -24,8 +24,12 @@
     </div>
 
     <div class="inv-tabs">
-        <a href="{{ $tabUrl('tambah') }}" class="{{ $mode === 'tambah' ? 'on' : '' }}">Tambah Stok</a>
-        <a href="{{ $tabUrl('kurang') }}" class="{{ $mode === 'kurang' ? 'on' : '' }}">Kurangi (Pemakaian)</a>
+        @if (auth()->user()?->role === 'owner')
+            <a href="{{ $tabUrl('tambah') }}" class="{{ $mode === 'tambah' ? 'on' : '' }}">Tambah Stok</a>
+            <a href="{{ $tabUrl('kurang') }}" class="{{ $mode === 'kurang' ? 'on' : '' }}">Kurangi (Pemakaian)</a>
+        @else
+            <a href="{{ $tabUrl('kurang') }}" class="on">Kurangi (Pemakaian)</a>
+        @endif
     </div>
 
     <div class="inv-stock-info">

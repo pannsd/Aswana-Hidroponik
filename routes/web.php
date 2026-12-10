@@ -34,16 +34,15 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/plantings/{planting}/harvest', [TablePlantingController::class, 'harvest'])->name('plantings.harvest');
     Route::delete('/plantings/{planting}', [TablePlantingController::class, 'destroy'])->name('plantings.destroy');
 
-    // Tab Pesanan & Inventaris (modul anggota lain — placeholder)
-    Route::view('/pesanan', 'soon', [
-        'heading' => 'Pesanan',
-        'icon' => 'receipt',
-        'message' => 'Modul Pesanan akan tampil di sini setelah terhubung dengan data pesanan.',
-    ])->name('pesanan');
-
     Route::redirect('/inventaris', '/inventory')->name('inventaris');
 
     Route::middleware('role:owner')->group(function () {
+        Route::view('/pesanan', 'soon', [
+            'heading' => 'Pesanan',
+            'icon' => 'receipt',
+            'message' => 'Modul Pesanan akan tampil di sini setelah terhubung dengan data pesanan.',
+        ])->name('pesanan');
+
         Route::resource('users', UserController::class)->except(['show']);
         Route::patch('/users/{user}/status', [UserController::class, 'updateStatus'])
             ->name('users.status');

@@ -28,7 +28,7 @@ class InventoryFigmaTest extends TestCase
     {
         $item = $this->item();
 
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->create(['role' => 'owner']))
             ->get('/inventory')
             ->assertOk()
             ->assertSee($item->name)
@@ -39,7 +39,7 @@ class InventoryFigmaTest extends TestCase
 
     public function test_input_pembelian_menambah_stok_dan_mencatat_barang_masuk(): void
     {
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->create(['role' => 'owner']))
             ->post(route('inventory.store'), [
                 'name' => 'Nutrisi AB Mix 5 Liter',
                 'category' => 'nutrisi',
@@ -66,7 +66,7 @@ class InventoryFigmaTest extends TestCase
     {
         $item = $this->item();
 
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->create(['role' => 'owner']))
             ->post(route('inventory.stok', $item), [
                 'mode' => 'tambah',
                 'quantity' => 4,
@@ -88,7 +88,7 @@ class InventoryFigmaTest extends TestCase
     {
         $item = $this->item();
 
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->create(['role' => 'pekerja']))
             ->post(route('inventory.stok', $item), [
                 'mode' => 'kurang',
                 'quantity' => 2,
@@ -155,5 +155,64 @@ class InventoryFigmaTest extends TestCase
             ->assertOk()
             ->assertSee('Barang Keluar')
             ->assertSee('4 total kuantitas');
+    }
+
+    public function test_pekerja_hanya_bisa_mengurangi_stok(): void
+    {
+        $item = $this->item();
+        $pekerja = User::factory()->create(['role' => 'pekerja']);
+
+        $this->actingAs($pekerja)
+            ->get('/inventory')
+            ->assertOk()
+            ->assertSee('Edit Stok')
+            ->assertDontSee('Tambah Barang');
+
+        $this->actingAs($pekerja)
+            ->get(route('inventory.stok.edit', ['inventory' => $item, 'mode' => 'tambah']))
+            ->assertOk()
+            ->assertSee('Kurangi (Pemakaian)')
+            ->assertDontSee('Tambah Stok');
+
+        $this->actingAs($pekerja)
+            ->post(route('inventory.stok', $item), [
+                'mode' => 'tambah',
+                'quantity' => 5,
+                'tanggal' => '2026-12-06',
+            ])
+            ->assertForbidden();
+
+        $this->assertSame(5, $item->fresh()->stock);
+    }
+
+    public function test_pekerja_tidak_bisa_membuat_barang_atau_mencatat_barang_masuk(): void
+    {
+        $pekerja = User::factory()->create(['role' => 'pekerja']);
+
+        $this->actingAs($pekerja)
+            ->get(route('inventory.create'))
+            ->assertForbidden();
+
+        $this->actingAs($pekerja)
+            ->post(route('inventory.store'), [
+                'name' => 'Nutrisi Baru',
+                'category' => 'nutrisi',
+                'quantity' => 5,
+                'unit' => 'liter',
+                'purchase_date' => '2026-12-06',
+            ])
+            ->assertForbidden();
+
+        $item = $this->item();
+
+        $this->actingAs($pekerja)
+            ->post(route('inventory.logs.store'), [
+                'inventory_item_id' => $item->id,
+                'type' => 'in',
+                'quantity' => 5,
+            ])
+            ->assertForbidden();
+
+        $this->assertSame(5, $item->fresh()->stock);
     }
 }

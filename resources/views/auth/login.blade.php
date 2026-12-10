@@ -146,6 +146,18 @@
 
         .error { color: #b3261e; font-size: 12px; margin-top: 6px; }
 
+        .notice-ok {
+            margin-top: 14px;
+            padding: 10px 12px;
+            border: 1px solid #cfe6d3;
+            border-radius: 12px;
+            background: #eef8ef;
+            color: #1d6b3a;
+            font-size: 12.5px;
+            font-weight: 500;
+            text-align: center;
+        }
+
         .footer {
             text-align: center;
             font-size: 13px;
@@ -155,9 +167,97 @@
         .footer a { color: var(--ink); font-weight: 700; text-decoration: underline; }
         .footer .bar { margin-bottom: 16px; }
         .footer .bar.end { margin: 18px auto 0; }
+
+        /* Pilihan nomor WhatsApp admin */
+        .wa-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(16, 40, 28, 0.45);
+        }
+        .wa-modal[hidden] { display: none; }
+        .wa-sheet {
+            width: 100%;
+            max-width: 390px;
+            padding: 18px 16px 14px;
+            border-radius: 22px;
+            background: #fff;
+            box-shadow: 0 18px 40px rgba(11, 58, 39, 0.25);
+        }
+        .wa-sheet h2 { font-family: 'Poppins', sans-serif; font-size: 17px; margin-bottom: 4px; }
+        .wa-sheet > p { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+        .wa-list { display: grid; gap: 8px; }
+        .wa-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1px solid #dbe8dd;
+            border-radius: 14px;
+            background: #f6faf5;
+            color: var(--ink);
+            text-decoration: none;
+        }
+        .wa-item:active { transform: scale(0.995); }
+        .wa-ico {
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            flex: 0 0 auto;
+            border-radius: 11px;
+            background: #25d366;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .wa-item b { display: block; font-size: 13px; }
+        .wa-item small { display: block; margin-top: 1px; font-size: 11px; color: var(--muted); }
+        .wa-cancel {
+            width: 100%;
+            height: 42px;
+            margin-top: 10px;
+            border: 0;
+            border-radius: 12px;
+            background: var(--field);
+            color: var(--ink);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
+    @php
+        $adminNames = collect(explode(',', (string) config('app.admin_whatsapp_names')))
+            ->map(fn ($name) => trim($name))
+            ->filter()
+            ->values();
+
+        $adminContacts = collect(explode(',', (string) config('app.admin_whatsapp')))
+            ->map(fn ($number) => preg_replace('/\D+/', '', (string) $number))
+            ->filter()
+            ->values()
+            ->map(function ($number, $index) use ($adminNames) {
+                $name = $adminNames->get($index) ?: 'Admin ' . ($index + 1);
+                $display = str_starts_with($number, '62') ? '0' . substr($number, 2) : $number;
+
+                return [
+                    'name' => $name,
+                    'display' => $display,
+                    'link' => 'https://wa.me/' . $number . '?text=' . rawurlencode('Halo ' . $name . ', saya lupa kata sandi akun Aswana Hidroponik. Mohon bantuannya.'),
+                ];
+            });
+
+        $multipleContacts = $adminContacts->count() > 1;
+        $waLink = $adminContacts->count() === 1 ? $adminContacts->first()['link'] : '#';
+    @endphp
+
     <main class="card">
         <span class="bar top"></span>
 
@@ -168,6 +268,10 @@
             <p class="subtitle">Senang melihat Anda kembali. Masuk ke akun Aswana Hidroponik di bawah ini.</p>
             <span class="bar"></span>
         </div>
+
+        @if (session('success'))
+            <div class="notice-ok">{{ session('success') }}</div>
+        @endif
 
         <form method="POST" action="{{ route('login') }}">
             @csrf
@@ -192,11 +296,16 @@
             <div class="group">
                 <div class="label-row">
                     <label for="password">Kata Sandi</label>
-                    <a href="#" class="forgot">Lupa kata sandi?</a>
+                    <a href="{{ $waLink }}" class="forgot"
+                        @if ($multipleContacts) id="waTrigger" @endif
+                        @if ($adminContacts->isNotEmpty()) target="_blank" rel="noopener" @else id="waMissing" @endif>Lupa kata sandi?</a>
                 </div>
                 <input class="field" type="password" id="password" name="password"
                        placeholder="Masukkan kata sandi..." required>
                 @error('password') <p class="error">{{ $message }}</p> @enderror
+                <p class="error" id="waMissingNote" hidden>
+                    Nomor WhatsApp admin belum diatur. Hubungi programmer untuk mengisinya.
+                </p>
             </div>
 
             <button type="submit" class="btn">Masuk</button>
@@ -208,5 +317,64 @@
             <span class="bar end"></span>
         </div>
     </main>
+
+    @if ($multipleContacts)
+        <div class="wa-modal" id="waModal" hidden>
+            <div class="wa-sheet" role="dialog" aria-modal="true" aria-labelledby="waTitle">
+                <h2 id="waTitle">Hubungi Admin</h2>
+                <p>Pilih nomor WhatsApp admin yang ingin dihubungi.</p>
+                <div class="wa-list">
+                    @foreach ($adminContacts as $contact)
+                        <a class="wa-item" href="{{ $contact['link'] }}" target="_blank" rel="noopener">
+                            <span class="wa-ico">WA</span>
+                            <span>
+                                <b>{{ $contact['name'] }}</b>
+                                <small>{{ $contact['display'] }}</small>
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+                <button type="button" class="wa-cancel" id="waCancel">Batal</button>
+            </div>
+        </div>
+    @endif
+
+    <script>
+        const waModal = document.getElementById('waModal');
+        const waTrigger = document.getElementById('waTrigger');
+
+        if (waModal && waTrigger) {
+            waTrigger.addEventListener('click', (event) => {
+                event.preventDefault();
+                waModal.hidden = false;
+            });
+
+            document.getElementById('waCancel')?.addEventListener('click', () => {
+                waModal.hidden = true;
+            });
+
+            waModal.addEventListener('click', (event) => {
+                if (event.target === waModal) {
+                    waModal.hidden = true;
+                }
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    waModal.hidden = true;
+                }
+            });
+        }
+
+        const waMissing = document.getElementById('waMissing');
+        const waMissingNote = document.getElementById('waMissingNote');
+
+        if (waMissing && waMissingNote) {
+            waMissing.addEventListener('click', (event) => {
+                event.preventDefault();
+                waMissingNote.hidden = false;
+            });
+        }
+    </script>
 </body>
 </html>

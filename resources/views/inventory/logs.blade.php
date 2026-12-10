@@ -42,10 +42,15 @@
         <div class="form-grid">
             <div class="field">
                 <label>Tipe</label>
-                <select name="type" required>
-                    <option value="in" @selected(old('type') === 'in')>Masuk</option>
-                    <option value="out" @selected(old('type') === 'out')>Keluar</option>
-                </select>
+                @if (auth()->user()?->role === 'owner')
+                    <select name="type" required>
+                        <option value="in" @selected(old('type') === 'in')>Masuk</option>
+                        <option value="out" @selected(old('type') === 'out')>Keluar</option>
+                    </select>
+                @else
+                    <input type="hidden" name="type" value="out">
+                    <input type="text" value="Keluar (Pemakaian)" disabled>
+                @endif
             </div>
             <div class="field">
                 <label>Jumlah</label>

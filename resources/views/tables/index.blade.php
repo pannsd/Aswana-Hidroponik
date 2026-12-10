@@ -37,39 +37,61 @@
     @else
         @foreach ($tables as $table)
             @php
-                $active = $table->plantings->first();
+                $plantings = $table->plantings;
                 $terpakai = (int) ($table->total_ditanam ?? 0);
                 $kapasitas = (int) $table->kapasitas_lubang;
+                $sisa = max(0, $kapasitas - $terpakai);
+
+                if ($terpakai === 0) {
+                    $statusLabel = 'Kosong';
+                    $statusClass = 'line';
+                } elseif ($sisa === 0) {
+                    $statusLabel = 'Penuh';
+                    $statusClass = 'red';
+                } else {
+                    $statusLabel = 'Sisa ' . number_format($sisa, 0, ',', '.') . ' lubang';
+                    $statusClass = 'amber';
+                }
             @endphp
 
             <div class="table-card">
                 <div class="table-top">
-                    <div style="min-width: 0">
+                    <div style="min-width: 0; flex: 1">
                         <div class="table-code">{{ $table->kode_meja }}</div>
                         <div class="table-desc">{{ $table->keterangan ?: 'Deskripsi Lubang' }}</div>
                     </div>
+                    <span class="pill {{ $statusClass }}">{{ $statusLabel }}</span>
                 </div>
 
                 <div class="plant-box">
-                    @if ($active)
-                        <div class="plant-head">
+                    @forelse ($plantings as $planting)
+                        <div class="plant-row">
                             <span class="soft-icon"
                                 style="width: 30px; height: 30px; border-radius: 9px; background: #fff; color: var(--green700)">
                                 <x-icon name="sprout" />
                             </span>
                             <div style="flex: 1; min-width: 0">
-                                <div class="plant-name">{{ $active->nama_tanaman }}</div>
+                                <div class="plant-name">{{ $planting->nama_tanaman }}</div>
                                 <div class="plant-qty">
-                                    {{ number_format($active->jumlah_tanam, 0, ',', '.') }} netpot
+                                    {{ number_format($planting->jumlah_tanam, 0, ',', '.') }} netpot
+                                    · tanam {{ $planting->tanggal_tanam->translatedFormat('d M Y') }}
                                 </div>
                             </div>
+                            <div class="plant-row-actions">
+                                <form action="{{ route('plantings.harvest', $planting) }}" method="POST"
+                                    onsubmit="return confirm('Catat panen {{ $planting->nama_tanaman }} di {{ $table->kode_meja }}?')">
+                                    @csrf
+                                    <button type="submit">Panen</button>
+                                </form>
+                                <form action="{{ route('plantings.destroy', $planting) }}" method="POST"
+                                    onsubmit="return confirm('Hapus tanaman {{ $planting->nama_tanaman }} dari {{ $table->kode_meja }}?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="danger">Hapus</button>
+                                </form>
+                            </div>
                         </div>
-
-                        <div class="plant-dates">
-                            <x-icon name="calendar" />
-                            <span>Tanam {{ $active->tanggal_tanam->translatedFormat('d M Y') }}</span>
-                        </div>
-                    @else
+                    @empty
                         <div class="row between">
                             <div>
                                 <div class="plant-name" style="font-size: 11.5px; color: var(--muted)">
@@ -79,10 +101,12 @@
                                     {{ number_format($terpakai, 0, ',', '.') }} /
                                     {{ number_format($kapasitas, 0, ',', '.') }} lubang terpakai
                                 </div>
+                                <div class="plant-qty" style="margin-top: 2px">
+                                    Tekan tombol + di bawah untuk mencatat tanam.
+                                </div>
                             </div>
-                            <a href="{{ route('plantings.index') }}" class="btn soft xs">Catat Tanam</a>
                         </div>
-                    @endif
+                    @endforelse
                 </div>
 
                 <div class="table-actions">
