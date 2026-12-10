@@ -42,6 +42,8 @@ class InventoryController extends Controller
 
     public function create()
     {
+        abort_unless(auth()->user()?->role === 'owner', 403, 'Hanya owner yang dapat menambah barang.');
+
         $categories = InventoryItem::CATEGORIES;
         $units = InventoryItem::UNITS;
         $lastLog = InventoryLog::with('item')->latest()->first();
@@ -51,6 +53,8 @@ class InventoryController extends Controller
 
     public function store(Request $request)
     {
+        abort_unless($request->user()?->role === 'owner', 403, 'Hanya owner yang dapat menambah stok barang.');
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'category' => ['required', Rule::in(array_keys(InventoryItem::CATEGORIES))],
@@ -113,6 +117,11 @@ class InventoryController extends Controller
     {
         $mode = $request->query('mode') === 'kurang' ? 'kurang' : 'tambah';
 
+        // Pekerja hanya boleh mencatat pemakaian (mengurangi stok).
+        if ($request->user()?->role !== 'owner') {
+            $mode = 'kurang';
+        }
+
         $usageOptions = TablePlanting::query()
             ->with('plantingTable')
             ->where('status', 'aktif')
@@ -140,6 +149,11 @@ class InventoryController extends Controller
     public function updateStok(Request $request, InventoryItem $inventory)
     {
         $mode = $request->input('mode') === 'kurang' ? 'kurang' : 'tambah';
+
+        // Pekerja hanya boleh mengurangi stok (pemakaian).
+        if ($mode === 'tambah' && $request->user()?->role !== 'owner') {
+            abort(403, 'Hanya owner yang dapat menambah stok.');
+        }
 
         $rules = [
             'quantity' => ['required', 'integer', 'min:1'],

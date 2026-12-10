@@ -109,11 +109,21 @@
                     <span class="nav-ico"><x-icon name="sprout" /></span>
                     Meja
                 </a>
+<<<<<<< HEAD
                 <a href="{{ route('pesanan') }}"
                     class="nav-item {{ request()->routeIs('pesanan*') ? 'active' : '' }}">
                     <span class="nav-ico"><x-icon name="receipt" /></span>
                     Pesanan
                 </a>
+=======
+                @if (auth()->user()?->role === 'owner')
+                    <a href="{{ route('pesanan') }}"
+                        class="nav-item {{ request()->routeIs('pesanan') ? 'active' : '' }}">
+                        <span class="nav-ico"><x-icon name="receipt" /></span>
+                        Pesanan
+                    </a>
+                @endif
+>>>>>>> 7b6ce0fc6da1c875dad40936c5c10c166009fed2
                 <a href="{{ route('inventaris') }}"
                     class="nav-item {{ request()->routeIs('inventaris', 'inventory.*') ? 'active' : '' }}">
                     <span class="nav-ico"><x-icon name="box" /></span>

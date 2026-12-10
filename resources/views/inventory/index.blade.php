@@ -4,9 +4,11 @@
 @section('page', 'Inventaris')
 
 @section('fab')
-    <a href="{{ route('inventory.create') }}" class="fab" aria-label="Input Pembelian Barang">
-        <x-icon name="plus" />
-    </a>
+    @if (auth()->user()?->role === 'owner')
+        <a href="{{ route('inventory.create') }}" class="fab" aria-label="Input Pembelian Barang">
+            <x-icon name="plus" />
+        </a>
+    @endif
 @endsection
 
 @section('content')
@@ -58,10 +60,12 @@
             </span>
             <h3>Barang tidak ditemukan</h3>
             <p>Coba kata kunci lain atau pilih kategori inventaris yang berbeda.</p>
-            <a href="{{ route('inventory.create') }}" class="btn">
-                <x-icon name="plus" />
-                Tambah Barang
-            </a>
+            @if (auth()->user()?->role === 'owner')
+                <a href="{{ route('inventory.create') }}" class="btn">
+                    <x-icon name="plus" />
+                    Tambah Barang
+                </a>
+            @endif
         </div>
     @else
         @foreach ($items as $item)

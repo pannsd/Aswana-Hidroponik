@@ -39,6 +39,11 @@ class InventoryLogController extends Controller
             'note'              => 'nullable|string|max:255',
         ]);
 
+        // Pekerja hanya boleh mencatat barang keluar (pemakaian).
+        if ($data['type'] === 'in' && $request->user()?->role !== 'owner') {
+            abort(403, 'Hanya owner yang dapat mencatat barang masuk.');
+        }
+
         DB::transaction(function () use ($data) {
             $item = InventoryItem::lockForUpdate()->findOrFail($data['inventory_item_id']);
 

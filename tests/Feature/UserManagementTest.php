@@ -60,6 +60,55 @@ class UserManagementTest extends TestCase
             ->assertSessionHas('error');
     }
 
+    public function test_registrasi_kembali_ke_login_dan_belum_masuk(): void
+    {
+        $response = $this->post(route('register'), [
+            'name' => 'Petani Baru',
+            'role' => 'pekerja',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ]);
+
+        $response->assertRedirect(route('login'))
+            ->assertSessionHas('success');
+
+        $this->assertGuest();
+        $this->assertDatabaseHas('users', [
+            'name' => 'Petani Baru',
+            'role' => 'pekerja',
+        ]);
+    }
+
+    public function test_pekerja_tidak_melihat_menu_pesanan(): void
+    {
+        $worker = $this->worker();
+
+        $this->actingAs($worker)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee(route('pesanan'), false);
+    }
+
+    public function test_pekerja_tidak_bisa_membuka_halaman_pesanan(): void
+    {
+        $worker = $this->worker();
+
+        $this->actingAs($worker)
+            ->get(route('pesanan'))
+            ->assertRedirect(route('dashboard'))
+            ->assertSessionHas('error');
+    }
+
+    public function test_owner_bisa_membuka_halaman_pesanan(): void
+    {
+        $owner = $this->owner();
+
+        $this->actingAs($owner)
+            ->get(route('pesanan'))
+            ->assertOk()
+            ->assertSee('Pesanan');
+    }
+
     public function test_owner_can_search_and_filter_users(): void
     {
         $owner = $this->owner();

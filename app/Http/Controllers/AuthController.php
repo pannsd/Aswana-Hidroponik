@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\InventoryItem;
 use App\Models\Order;
 use App\Models\PlantingTable;
 use App\Models\TablePlanting;
@@ -80,7 +81,7 @@ class AuthController extends Controller
         User::create($validated);
 
         return redirect()->route('login')
-            ->with('success', 'Akun berhasil dibuat! Silakan masuk.');
+            ->with('success', 'Akun berhasil dibuat. Silakan masuk dengan akun barumu.');
     }
 
     public function dashboard()
@@ -135,6 +136,9 @@ class AuthController extends Controller
             ->orderBy('tanggal_panen')
             ->first();
 
+        $totalItems = InventoryItem::count();
+        $lowStockCount = InventoryItem::lowStock()->count();
+
         return view('dashboard', compact(
             'totalUsers',
             'totalOwner',
@@ -150,7 +154,9 @@ class AuthController extends Controller
             'todayOrderCount',
             'pendingBatches',
             'siapPanenCount',
-            'nextHarvest'
+            'nextHarvest',
+            'totalItems',
+            'lowStockCount'
         ));
     }
 

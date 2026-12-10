@@ -196,8 +196,7 @@ svg {
     right: 0;
     bottom: 0;
     z-index: 20;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    display: flex;
     padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
     background: #fff;
     border-top: 1px solid var(--line);
@@ -205,6 +204,7 @@ svg {
 
 .nav-item {
     display: flex;
+    flex: 1;
     flex-direction: column;
     align-items: center;
     gap: 2px;
@@ -451,21 +451,40 @@ svg {
 .welcome {
     position: relative;
     overflow: hidden;
-    padding: 16px;
-    border: 1px solid #ddecd7;
+    padding: 18px 16px;
+    border: 0;
     border-radius: var(--radius);
-    background: linear-gradient(135deg, #e8f3e2, #f7fbf4);
+    background: linear-gradient(135deg, #14563a, #2f7d57);
+    color: #fff;
 }
 
 .welcome::after {
     content: '';
     position: absolute;
-    top: -40px;
-    right: -30px;
-    width: 120px;
-    height: 120px;
+    top: -46px;
+    right: -34px;
+    width: 132px;
+    height: 132px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.10);
+}
+
+.welcome::before {
+    content: '';
+    position: absolute;
+    right: 44px;
+    bottom: -54px;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.welcome-top {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
 }
 
 .welcome h2 {
@@ -474,15 +493,30 @@ svg {
     font-size: 18px;
     font-weight: 800;
     letter-spacing: -0.4px;
-    color: var(--green950);
+    color: #fff;
 }
 
 .welcome p {
     position: relative;
-    margin: 5px 0 0;
+    margin: 6px 0 0;
     font-size: 10.5px;
     line-height: 1.45;
-    color: var(--muted);
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.welcome-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    margin-left: auto;
+    padding: 4px 9px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 700;
+    white-space: nowrap;
 }
 
 .dist {
@@ -625,6 +659,16 @@ svg {
     background: #fff;
     border: 1px solid var(--line);
     border-radius: var(--radius);
+}
+
+.summary-card.tint-green {
+    background: #f0f7ec;
+    border-color: #dcebd5;
+}
+
+.summary-card.tint-amber {
+    background: #fcf6e8;
+    border-color: #f1e6cd;
 }
 
 .summary-top {
@@ -773,6 +817,44 @@ svg {
 .plant-qty {
     font-size: 10px;
     color: var(--muted);
+}
+
+.plant-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.plant-row + .plant-row {
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px solid var(--green100);
+}
+
+.plant-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+}
+
+.plant-row-actions form {
+    margin: 0;
+}
+
+.plant-row-actions button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--green700);
+    font-family: inherit;
+    font-size: 9.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.plant-row-actions .danger {
+    color: var(--red);
 }
 
 .plant-dates {

@@ -15,6 +15,10 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'admin_whatsapp' => env('ADMIN_WHATSAPP'),
+
+    'admin_whatsapp_names' => env('ADMIN_WHATSAPP_NAMES'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment
