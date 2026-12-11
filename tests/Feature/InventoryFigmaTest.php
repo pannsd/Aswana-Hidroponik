@@ -148,13 +148,15 @@ class InventoryFigmaTest extends TestCase
             ->get('/inventory/laporan?aliran=masuk&dari=2026-12-01&sampai=2026-12-07')
             ->assertOk()
             ->assertSee('Barang Masuk')
-            ->assertSee('10 total kuantitas');
+            ->assertSee('Daftar Barang Masuk')
+            ->assertSeeInOrder(['1', 'Item']);
 
         $this->actingAs($user)
             ->get('/inventory/laporan?aliran=keluar&dari=2026-12-01&sampai=2026-12-07')
             ->assertOk()
             ->assertSee('Barang Keluar')
-            ->assertSee('4 total kuantitas');
+            ->assertSee('Daftar Barang Keluar')
+            ->assertSeeInOrder(['1', 'Item']);
     }
 
     public function test_pekerja_hanya_bisa_mengurangi_stok(): void

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Laporan Inventaris - Aswana Hidroponik')
-@section('screen', 'Laporan Inventaris')
+@section('page', 'Laporan Inventaris')
 @section('back', route('inventory.index'))
 
 @section('content')
@@ -15,26 +15,39 @@
     ]);
 @endphp
 
-<div class="inv">
-    <div class="section" style="margin-bottom: 10px">
-        <div class="section-title" style="font-size: 17px; letter-spacing: -0.4px">Laporan Mingguan</div>
-        <div class="section-sub">Ringkasan penggunaan barang selama 1 minggu terakhir</div>
+<div class="inv inv-report">
+    <div class="rpt-head">
+        <span class="rpt-head-icon">
+            <x-icon name="calendar" />
+        </span>
+        <div>
+            <h2>Laporan Mingguan</h2>
+            <p>Ringkasan penggunaan barang selama 1 minggu terakhir</p>
+        </div>
     </div>
 
-    <form method="GET" action="{{ route('inventory.laporan') }}" class="inv-range">
-        <input type="hidden" name="aliran" value="{{ $flow }}">
-        <div class="field">
-            <label>Dari</label>
-            <input type="date" name="dari" value="{{ $start->toDateString() }}">
-        </div>
-        <div class="field">
-            <label>Sampai</label>
-            <input type="date" name="sampai" value="{{ $end->toDateString() }}">
-        </div>
-        <button type="submit" class="btn sm">Terapkan</button>
-    </form>
+    <details class="rpt-period">
+        <summary>
+            <x-icon name="calendar" />
+            <span>{{ $rentang }}</span>
+            <x-icon name="chevron-right" class="chev" />
+        </summary>
 
-    <div class="inv-toggle">
+        <form method="GET" action="{{ route('inventory.laporan') }}" class="inv-range">
+            <input type="hidden" name="aliran" value="{{ $flow }}">
+            <div class="field">
+                <label>Dari</label>
+                <input type="date" name="dari" value="{{ $start->toDateString() }}">
+            </div>
+            <div class="field">
+                <label>Sampai</label>
+                <input type="date" name="sampai" value="{{ $end->toDateString() }}">
+            </div>
+            <button type="submit" class="btn sm">Terapkan</button>
+        </form>
+    </details>
+
+    <div class="rpt-toggle">
         <a href="{{ $toggleUrl('masuk') }}" class="{{ $flow === 'masuk' ? 'on' : '' }}">
             Barang Masuk
         </a>
@@ -43,21 +56,19 @@
         </a>
     </div>
 
-    <div class="inv-total">
+    <div class="rpt-total">
         <small>Total {{ $flowLabel }}</small>
-        <div class="inv-total-row">
-            <b>{{ $totalItems }} Item</b>
-            <span>{{ $totalQty }} total kuantitas</span>
+        <div class="rpt-total-value">
+            <b>{{ $totalItems }}</b><span>Item</span>
         </div>
     </div>
 
-    <div class="section-head">
-        <div class="section-title" style="font-size: 13px">Daftar {{ $flowLabel }}</div>
-        <div class="spacer"></div>
-        <span class="pill line">{{ $rentang }}</span>
+    <div class="rpt-section">
+        <x-icon name="list" />
+        <h3>Daftar {{ $flowLabel }}</h3>
     </div>
 
-    @if ($logs->isEmpty())
+    @if ($summary->isEmpty())
         <div class="card empty">
             <span class="soft-icon" style="background: rgba(107,127,114,.12); color: var(--muted)">
                 <x-icon name="box" />
@@ -66,40 +77,19 @@
             <p>Tidak ada catatan {{ strtolower($flowLabel) }} pada periode ini.</p>
         </div>
     @else
-        <div class="list-card" style="margin-bottom: 12px">
-            @foreach ($logs as $log)
-                <div class="list-row">
-                    <span class="soft-icon {{ $flow === 'masuk' ? 'cat-benih' : 'cat-media' }}">
-                        <x-icon name="{{ $flow === 'masuk' ? 'plus' : 'scale' }}" />
-                    </span>
-                    <div class="txt">
-                        <b>{{ $log->item?->name ?? 'Barang dihapus' }}</b>
-                        <small>
-                            {{ ($log->purchase_date ?? $log->created_at)->translatedFormat('d M Y') }}
-                            @if ($log->note)
-                                &middot; {{ $log->note }}
-                            @endif
-                        </small>
-                    </div>
-                    <span class="inv-log-qty {{ $log->type }}">
-                        {{ $flow === 'masuk' ? '+' : '-' }}{{ $log->quantity }}
-                        {{ $log->item?->unit ?? '' }}
+        <div class="rpt-list">
+            @foreach ($summary as $row)
+                <div class="rpt-row">
+                    <span class="rpt-name">{{ $row->name }}</span>
+                    <span class="rpt-qty">
+                        <b>{{ $row->quantity }}</b>
+                        @if ($row->unit)
+                            <em>{{ ucfirst($row->unit) }}</em>
+                        @endif
                     </span>
                 </div>
             @endforeach
         </div>
     @endif
-
-    <div class="inv-info">
-        <x-icon name="info" />
-        <div>
-            <b>Ringkasan Periode</b>
-            <p>
-                Laporan ini menampilkan pergerakan barang
-                {{ strtolower($flowLabel) }} selama periode
-                {{ $rentang }}.
-            </p>
-        </div>
-    </div>
 </div>
 @endsection

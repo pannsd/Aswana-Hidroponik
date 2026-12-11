@@ -233,13 +233,30 @@ class InventoryController extends Controller
             ->orderByDesc('id')
             ->get();
 
+        // Laporan dikelompokkan per barang agar tampil seperti desain
+        // "Daftar Barang Masuk/Keluar" (satu baris per jenis barang).
+        $summary = $logs
+            ->groupBy(fn (InventoryLog $log) => ($log->item?->name ?? 'Barang dihapus')
+                . '|' . ($log->item?->unit ?? ''))
+            ->map(function ($group) {
+                $first = $group->first();
+
+                return (object) [
+                    'name' => $first->item?->name ?? 'Barang dihapus',
+                    'unit' => $first->item?->unit ?? '',
+                    'quantity' => (int) $group->sum('quantity'),
+                ];
+            })
+            ->values();
+
         $flowLabel = $flow === 'keluar' ? 'Barang Keluar' : 'Barang Masuk';
-        $totalItems = $logs->count();
+        $totalItems = $summary->count();
         $totalQty = (int) $logs->sum('quantity');
         $rentang = $start->translatedFormat('d M') . ' – ' . $end->translatedFormat('d M Y');
 
         return view('inventory.laporan', compact(
             'logs',
+            'summary',
             'flow',
             'flowLabel',
             'start',
