@@ -26,17 +26,6 @@
                     @endif
                 </div>
                 <div class="header-actions">
-                    @if (auth()->user()?->role === 'owner')
-                        <a href="{{ route('users.index') }}" class="icon-btn"
-                            aria-label="Manajemen pengguna" title="Manajemen pengguna">
-                            <x-icon name="users" />
-                        </a>
-                    @elseif (auth()->check())
-                        <span class="icon-btn" aria-label="Akun {{ auth()->user()->name }}"
-                            title="{{ auth()->user()->name }}">
-                            <x-icon name="user" />
-                        </span>
-                    @endif
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
                         <button type="submit" class="icon-btn" aria-label="Keluar" title="Keluar">
@@ -49,23 +38,17 @@
             <main class="app-content {{ View::hasSection('withNav') ? '' : 'no-nav' }}">
         @else
             <header class="app-header">
+                @hasSection('back')
+                    <a href="@yield('back')" class="icon-btn" aria-label="Kembali">
+                        <x-icon name="arrow-left" />
+                    </a>
+                @endif
                 <img src="{{ asset('images/Logo.png') }}" alt="Logo Aswana Hidroponik" class="app-logo">
                 <div>
                     <div class="app-title">Aswana Hidroponik</div>
                     <div class="app-subtitle">@yield('page', 'Beranda')</div>
                 </div>
                 <div class="header-actions">
-                    @if (auth()->user()?->role === 'owner')
-                        <a href="{{ route('users.index') }}" class="icon-btn"
-                            aria-label="Manajemen pengguna" title="Manajemen pengguna">
-                            <x-icon name="users" />
-                        </a>
-                    @elseif (auth()->check())
-                        <span class="icon-btn" aria-label="Akun {{ auth()->user()->name }}"
-                            title="{{ auth()->user()->name }}">
-                            <x-icon name="user" />
-                        </span>
-                    @endif
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
                         <button type="submit" class="icon-btn" aria-label="Keluar" title="Keluar">
@@ -126,5 +109,25 @@
     </div>
 
     @stack('scripts')
+
+    <script>
+        // Skala frame HP di desktop mengikuti tinggi layar, seperti preview Figma.
+        (function () {
+            var frame = document.querySelector('.app-frame');
+            if (!frame) return;
+
+            function fitFrame() {
+                if (window.innerWidth < 560) {
+                    frame.style.removeProperty('--app-zoom');
+                    return;
+                }
+                var zoom = Math.min(1, (window.innerHeight - 40) / 880);
+                frame.style.setProperty('--app-zoom', zoom.toFixed(3));
+            }
+
+            fitFrame();
+            window.addEventListener('resize', fitFrame);
+        })();
+    </script>
 </body>
 </html>
