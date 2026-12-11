@@ -144,6 +144,27 @@
         .btn:hover { filter: brightness(1.15); }
         .btn:active { transform: scale(0.99); }
 
+        .pw-wrap { position: relative; }
+        .pw-wrap .field { padding-right: 46px; }
+        .pw-toggle {
+            position: absolute;
+            top: 50%;
+            right: 6px;
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--placeholder);
+            cursor: pointer;
+            transform: translateY(-50%);
+        }
+        .pw-toggle:hover { background: #eef3ee; color: var(--primary); }
+        .pw-toggle svg { width: 19px; height: 19px; }
+        .pw-toggle svg[hidden] { display: none; }
+
         .error { color: #b3261e; font-size: 12px; margin-top: 6px; }
 
         .notice-ok {
@@ -300,8 +321,26 @@
                         @if ($multipleContacts) id="waTrigger" @endif
                         @if ($adminContacts->isNotEmpty()) target="_blank" rel="noopener" @else id="waMissing" @endif>Lupa kata sandi?</a>
                 </div>
-                <input class="field" type="password" id="password" name="password"
-                       placeholder="Masukkan kata sandi..." required>
+                <div class="pw-wrap">
+                    <input class="field" type="password" id="password" name="password"
+                           placeholder="Masukkan kata sandi..." required>
+                    <button type="button" class="pw-toggle" id="pwToggle"
+                            aria-label="Tampilkan kata sandi" aria-pressed="false">
+                        <svg id="pwEye" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        <svg id="pwEyeOff" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                             aria-hidden="true" hidden>
+                            <path d="M3 3l18 18"/>
+                            <path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.4 4.2"/>
+                            <path d="M6.6 6.6A17.7 17.7 0 0 0 2 12s3.5 7 10 7a10.7 10.7 0 0 0 4.4-.9"/>
+                            <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+                        </svg>
+                    </button>
+                </div>
                 @error('password') <p class="error">{{ $message }}</p> @enderror
                 <p class="error" id="waMissingNote" hidden>
                     Nomor WhatsApp admin belum diatur. Hubungi programmer untuk mengisinya.
@@ -373,6 +412,23 @@
             waMissing.addEventListener('click', (event) => {
                 event.preventDefault();
                 waMissingNote.hidden = false;
+            });
+        }
+
+        const pwToggle = document.getElementById('pwToggle');
+        const pwInput = document.getElementById('password');
+        const pwEye = document.getElementById('pwEye');
+        const pwEyeOff = document.getElementById('pwEyeOff');
+
+        if (pwToggle && pwInput && pwEye && pwEyeOff) {
+            pwToggle.addEventListener('click', () => {
+                const show = pwInput.type === 'password';
+                pwInput.type = show ? 'text' : 'password';
+                pwToggle.setAttribute('aria-pressed', show ? 'true' : 'false');
+                pwToggle.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+                pwEye.hidden = show;
+                pwEyeOff.hidden = !show;
+                pwInput.focus();
             });
         }
     </script>
