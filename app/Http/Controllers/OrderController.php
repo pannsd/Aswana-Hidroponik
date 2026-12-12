@@ -117,24 +117,7 @@ class OrderController extends Controller
             'total_harga' => (int) preg_replace('/[^\d]/', '', (string) $request->input('total_harga')),
         ]);
 
-        $validated = $request->validate([
-            'nama_pesanan' => ['required', 'string', 'max:255'],
-            'nama_penerima' => ['required', 'string', 'max:255'],
-            'total_harga' => ['required', 'integer', 'min:0'],
-            'tanggal_pesanan' => ['required', 'date'],
-            'jam_pesanan' => ['required', 'date_format:H:i'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.nama_tanaman' => ['required', 'string', 'max:100'],
-            'items.*.jumlah_ikat' => ['required', 'integer', 'min:1'],
-        ], [
-            'nama_pesanan.required' => 'Nama pesanan wajib diisi.',
-            'nama_penerima.required' => 'Nama penerima wajib diisi.',
-            'total_harga.required' => 'Keterangan harga wajib diisi.',
-            'items.required' => 'Tambahkan minimal satu jenis sayur.',
-            'items.*.nama_tanaman.required' => 'Jenis tanaman wajib dipilih.',
-            'items.*.jumlah_ikat.required' => 'Jumlah wajib diisi.',
-            'items.*.jumlah_ikat.min' => 'Jumlah minimal 1 ikat.',
-        ]);
+        $validated = $request->validate($this->orderRules(), $this->orderMessages());
 
         DB::transaction(function () use ($validated) {
             $order = Order::create([
@@ -160,6 +143,74 @@ class OrderController extends Controller
         return redirect()->route('pesanan')->with('success', 'Data pesanan berhasil disimpan.');
     }
 
+    /**
+     * Detail satu pesanan (Read).
+     */
+    public function show(Order $order)
+    {
+        return view('orders.show', [
+            'order' => $order->load('items'),
+        ]);
+    }
+
+    /**
+     * Form edit pesanan (Update).
+     */
+    public function edit(Order $order)
+    {
+        return view('orders.edit', [
+            'order' => $order->load('items'),
+            'commodities' => $this->commodities(),
+        ]);
+    }
+
+    /**
+     * Perbarui data pesanan beserta item-itemnya (Update).
+     */
+    public function update(Request $request, Order $order)
+    {
+        // Samakan penanganan harga dengan store() (mis. 375.000).
+        $request->merge([
+            'total_harga' => (int) preg_replace('/[^\d]/', '', (string) $request->input('total_harga')),
+        ]);
+
+        $validated = $request->validate($this->orderRules(), $this->orderMessages());
+
+        DB::transaction(function () use ($order, $validated) {
+            $order->update([
+                'nama_pesanan' => $validated['nama_pesanan'],
+                'nama_penerima' => $validated['nama_penerima'],
+                'total_harga' => $validated['total_harga'],
+                'total_jenis' => count($validated['items']),
+                'total_ikat' => collect($validated['items'])->sum('jumlah_ikat'),
+                'tanggal_pesanan' => $validated['tanggal_pesanan'],
+                'jam_pesanan' => $validated['jam_pesanan'],
+            ]);
+
+            $order->items()->delete();
+
+            foreach ($validated['items'] as $item) {
+                $order->items()->create([
+                    'nama_tanaman' => $item['nama_tanaman'],
+                    'jumlah_ikat' => $item['jumlah_ikat'],
+                ]);
+            }
+        });
+
+        return redirect()->route('pesanan.show', $order)
+            ->with('success', 'Data pesanan berhasil diperbarui.');
+    }
+
+    /**
+     * Batalkan pesanan (Delete secara bisnis, baris tetap tersimpan).
+     */
+    public function destroy(Order $order)
+    {
+        $order->update(['status' => 'dibatalkan']);
+
+        return redirect()->route('pesanan')->with('success', 'Pesanan dibatalkan.');
+    }
+
     public function updateStatus(Request $request, Order $order)
     {
         $request->validate([
@@ -169,6 +220,33 @@ class OrderController extends Controller
         $order->update(['status' => $request->status]);
 
         return redirect()->route('pesanan')->with('success', 'Status pesanan diperbarui.');
+    }
+
+    private function orderRules(): array
+    {
+        return [
+            'nama_pesanan' => ['required', 'string', 'max:255'],
+            'nama_penerima' => ['required', 'string', 'max:255'],
+            'total_harga' => ['required', 'integer', 'min:0'],
+            'tanggal_pesanan' => ['required', 'date'],
+            'jam_pesanan' => ['required', 'date_format:H:i'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.nama_tanaman' => ['required', 'string', 'max:100'],
+            'items.*.jumlah_ikat' => ['required', 'integer', 'min:1'],
+        ];
+    }
+
+    private function orderMessages(): array
+    {
+        return [
+            'nama_pesanan.required' => 'Nama pesanan wajib diisi.',
+            'nama_penerima.required' => 'Nama penerima wajib diisi.',
+            'total_harga.required' => 'Keterangan harga wajib diisi.',
+            'items.required' => 'Tambahkan minimal satu jenis sayur.',
+            'items.*.nama_tanaman.required' => 'Jenis tanaman wajib dipilih.',
+            'items.*.jumlah_ikat.required' => 'Jumlah wajib diisi.',
+            'items.*.jumlah_ikat.min' => 'Jumlah minimal 1 ikat.',
+        ];
     }
 
     private function commodities(): array

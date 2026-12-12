@@ -206,6 +206,19 @@
                 <label class="ord-chev" for="ord-status-{{ $order->id }}" aria-hidden="true">
                     <x-icon name="chevron-right" />
                 </label>
+
+                <div class="ord-actions">
+                    <a href="{{ route('pesanan.show', $order) }}">Detail</a>
+                    <a href="{{ route('pesanan.edit', $order) }}">Edit</a>
+                    @if ($statusKey !== 'dibatalkan')
+                        <form method="POST" action="{{ route('pesanan.destroy', $order) }}"
+                            onsubmit="return confirm('Batalkan pesanan ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit">Batalkan</button>
+                        </form>
+                    @endif
+                </div>
             </article>
         @endforeach
     @endif

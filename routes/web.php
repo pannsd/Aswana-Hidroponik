@@ -48,7 +48,11 @@ Route::middleware(['auth', 'active'])->group(function () {
         // Modul Pesanan Konsumen (Anggota 1)
         Route::get('/pesanan', [OrderController::class, 'index'])->name('pesanan');
         Route::get('/pesanan/create', [OrderController::class, 'create'])->name('pesanan.create');
+        Route::get('/pesanan/{order}', [OrderController::class, 'show'])->name('pesanan.show');
+        Route::get('/pesanan/{order}/edit', [OrderController::class, 'edit'])->name('pesanan.edit');
         Route::post('/pesanan', [OrderController::class, 'store'])->name('pesanan.store');
+        Route::patch('/pesanan/{order}', [OrderController::class, 'update'])->name('pesanan.update');
+        Route::delete('/pesanan/{order}', [OrderController::class, 'destroy'])->name('pesanan.destroy');
         Route::patch('/pesanan/{order}/status', [OrderController::class, 'updateStatus'])->name('pesanan.status');
 
         Route::resource('users', UserController::class)->except(['show']);

@@ -339,4 +339,52 @@
         flex: 0 0 auto; padding: 2px 8px; border-radius: 6px;
         background: #e4f3e8; color: #196538; font-size: 10px; font-weight: 600;
     }
+
+    /* ---------- Detail & aksi pesanan ---------- */
+    .ord-badge {
+        display: inline-flex; align-items: center;
+        padding: 3px 9px 3px 20px;
+        border: 1px solid transparent; border-radius: 999px;
+        background-repeat: no-repeat; background-position: 8px center; background-size: 6px 6px;
+        background-image: radial-gradient(circle, currentColor 0 2.5px, transparent 3px);
+        font: inherit; font-size: 10px; font-weight: 500; line-height: 15px;
+    }
+
+    .ord-detail-card { grid-template-columns: minmax(0, 1fr) auto; padding: 16px; }
+    .ord-detail-name {
+        overflow: hidden; margin: 3px 0 1px;
+        font-size: 17px; font-weight: 700; line-height: 22px; color: #0b2218;
+        white-space: nowrap; text-overflow: ellipsis;
+    }
+    .ord-detail-meta {
+        margin: 12px 0; padding: 13px;
+        background: #fff; border: 1px solid rgba(6, 78, 59, .1); border-radius: 12px;
+    }
+    .ord-detail-meta > div {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+        font-size: 12px; line-height: 18px;
+    }
+    .ord-detail-meta > div + div { margin-top: 7px; padding-top: 7px; border-top: 1px solid #f3f4f6; }
+    .ord-detail-meta span { color: #64748b; }
+    .ord-detail-meta b { text-align: right; color: #1f2937; }
+    .ord-detail-actions { display: flex; flex-direction: column; gap: 10px; }
+    .ord-detail-cancel {
+        width: 100%; padding: 11px; border: 1px solid #fecaca; border-radius: 12px;
+        background: #fff; color: #b91c1c; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .ord-detail-back {
+        text-align: center; color: #64748b; font-size: 11px; font-weight: 600;
+    }
+
+    .ord-actions {
+        display: flex; align-items: center; gap: 14px;
+        grid-column: 1 / -1; margin-top: 8px; padding-top: 8px;
+        border-top: 1px solid #f3f4f6; font-size: 11px; font-weight: 600;
+    }
+    .ord-actions a { color: #157a42; }
+    .ord-actions form { margin: 0; }
+    .ord-actions button {
+        padding: 0; border: 0; background: none;
+        color: #b91c1c; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
 </style>
