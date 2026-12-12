@@ -4,11 +4,13 @@
 @section('screen', 'Aswana Hidroponik')
 @section('withNav', '1')
 
-@section('fab')
-    <a href="{{ route('pesanan.create') }}" class="fab" aria-label="Input Pesanan Baru">
-        <x-icon name="plus" />
-    </a>
-@endsection
+@if ($mode !== 'laporan')
+    @section('fab')
+        <a href="{{ route('pesanan.create') }}" class="fab" aria-label="Input Pesanan Baru">
+            <x-icon name="plus" />
+        </a>
+    @endsection
+@endif
 
 @section('content')
 @include('orders._styles')
@@ -61,24 +63,26 @@
         </a>
     </form>
 
-    <div class="chip-row ord-chips">
-        <a href="{{ $listUrl(['mode' => null, 'status' => null, 'minggu' => null]) }}"
-            class="chip {{ $mode === 'daftar' && $status === 'semua' ? 'active' : '' }}">
-            Semua <span class="count">{{ $counts['semua'] }}</span>
-        </a>
-        <a href="{{ $listUrl(['mode' => null, 'status' => 'proses', 'minggu' => null]) }}"
-            class="chip {{ $mode === 'daftar' && $status === 'proses' ? 'active' : '' }}">
-            Proses <span class="count bad">{{ $counts['proses'] }}</span>
-        </a>
-        <a href="{{ $listUrl(['mode' => null, 'status' => 'selesai', 'minggu' => null]) }}"
-            class="chip {{ $mode === 'daftar' && $status === 'selesai' ? 'active' : '' }}">
-            Selesai <span class="count">{{ $counts['selesai'] }}</span>
-        </a>
-        <a href="{{ $listUrl(['mode' => 'laporan', 'status' => 'semua', 'minggu' => null]) }}"
-            class="chip {{ $mode === 'laporan' ? 'active' : '' }}">
-            Laporan
-        </a>
-    </div>
+    @if ($mode !== 'laporan')
+        <div class="chip-row ord-chips">
+            <a href="{{ $listUrl(['mode' => null, 'status' => null, 'minggu' => null]) }}"
+                class="chip {{ $mode === 'daftar' && $status === 'semua' ? 'active' : '' }}">
+                Semua <span class="count">{{ $counts['semua'] }}</span>
+            </a>
+            <a href="{{ $listUrl(['mode' => null, 'status' => 'proses', 'minggu' => null]) }}"
+                class="chip {{ $mode === 'daftar' && $status === 'proses' ? 'active' : '' }}">
+                Proses <span class="count bad">{{ $counts['proses'] }}</span>
+            </a>
+            <a href="{{ $listUrl(['mode' => null, 'status' => 'selesai', 'minggu' => null]) }}"
+                class="chip {{ $mode === 'daftar' && $status === 'selesai' ? 'active' : '' }}">
+                Selesai <span class="count">{{ $counts['selesai'] }}</span>
+            </a>
+            <a href="{{ $listUrl(['mode' => 'laporan', 'status' => 'semua', 'minggu' => null]) }}"
+                class="chip {{ $mode === 'laporan' ? 'active' : '' }}">
+                Laporan
+            </a>
+        </div>
+    @endif
 
     @if ($mode === 'laporan')
         <div class="ord-report">
@@ -179,7 +183,7 @@
                         {{ $order->items->map(fn ($item) => $item->nama_tanaman.' ('.$item->jumlah_ikat.')')->implode(', ') ?: $order->nama_pesanan }}
                     </div>
                     <div class="ord-date">
-                        <x-icon name="calendar" />
+                        <x-icon name="clock" />
                         <span>{{ $dateLabel($order->tanggal_pesanan) }} &bull; {{ substr($order->jam_pesanan, 0, 5) }} WIB</span>
                     </div>
                 </div>

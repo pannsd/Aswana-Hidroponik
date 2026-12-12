@@ -45,58 +45,50 @@
 
     <div class="field">
         <div class="label-row">
-            <label for="nama_tanaman">Nama Tanaman <span class="req">*</span></label>
-            <span class="label-hint">Pilih Komoditas</span>
-        </div>
-        <select id="nama_tanaman" name="nama_tanaman" required>
-            <option value="">Nama Tanaman</option>
-            @foreach ($commodities as $commodity)
-                <option value="{{ $commodity }}" {{ old('nama_tanaman', $rows[0]['nama_tanaman'] ?? '') === $commodity ? 'selected' : '' }}>
-                    {{ $commodity }}
-                </option>
-            @endforeach
-        </select>
-    </div>
-
-    <div class="ord-block">
-        <div class="ord-block-head">
-            <span>Daftar Pesanan (Jenis Sayur) <span class="req">*</span></span>
-            <span class="pill green" id="jenisBadge">{{ $totalJenis }} jenis</span>
+            <label>Nama Tanaman <span class="req">*</span></label>
+            <span class="label-hint">Pilihan Komoditas</span>
         </div>
 
-        <div id="itemRows">
-            @foreach ($rows as $index => $row)
-                <div class="ord-row">
-                    <div class="ord-col">
-                        <small>Jenis Tanaman</small>
-                        <select name="items[{{ $index }}][nama_tanaman]" required>
-                            <option value="">Nama Tanaman</option>
-                            @foreach ($commodities as $commodity)
-                                <option value="{{ $commodity }}" {{ ($row['nama_tanaman'] ?? '') === $commodity ? 'selected' : '' }}>
-                                    {{ $commodity }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="ord-col">
-                        <small>Jumlah <span class="req">*</span></small>
-                        <div class="ord-qty-wrap">
-                            <input type="number" name="items[{{ $index }}][jumlah_ikat]"
-                                min="1" value="{{ (int) ($row['jumlah_ikat'] ?? 1) }}" required>
-                            <span>ikat</span>
+        <div class="ord-block">
+            <div class="ord-block-head">
+                <span>Daftar Pesanan (Jenis Sayur) <span class="req">*</span></span>
+                <span class="pill green" id="jenisBadge">{{ $totalJenis }} jenis</span>
+            </div>
+
+            <div id="itemRows">
+                @foreach ($rows as $index => $row)
+                    <div class="ord-row">
+                        <div class="ord-col">
+                            <small>Jenis Tanaman</small>
+                            <select name="items[{{ $index }}][nama_tanaman]" required>
+                                <option value="">Nama Tanaman</option>
+                                @foreach ($commodities as $commodity)
+                                    <option value="{{ $commodity }}" {{ ($row['nama_tanaman'] ?? '') === $commodity ? 'selected' : '' }}>
+                                        {{ $commodity }}
+                                    </option>
+                                @endforeach
+                            </select>
                         </div>
+                        <div class="ord-col">
+                            <small>Jumlah <span class="req">*</span></small>
+                            <div class="ord-qty-wrap">
+                                <input type="number" name="items[{{ $index }}][jumlah_ikat]"
+                                    min="1" value="{{ (int) ($row['jumlah_ikat'] ?? 1) }}" required>
+                                <span>ikat</span>
+                            </div>
+                        </div>
+                        <button type="button" class="ord-del" aria-label="Hapus jenis sayur">
+                            <x-icon name="trash" />
+                        </button>
                     </div>
-                    <button type="button" class="ord-del" aria-label="Hapus jenis sayur">
-                        <x-icon name="trash" />
-                    </button>
-                </div>
-            @endforeach
-        </div>
+                @endforeach
+            </div>
 
-        <button type="button" class="ord-add" id="addRow">
-            <x-icon name="plus" />
-            Tambah Jenis Sayur
-        </button>
+            <button type="button" class="ord-add" id="addRow">
+                <x-icon name="plus" />
+                Tambah Jenis Sayur
+            </button>
+        </div>
     </div>
 
     <div class="ord-summary">
@@ -127,9 +119,12 @@
         <div class="label-row">
             <label for="nama_penerima">Nama Penerima <span class="req">*</span></label>
         </div>
-        <input type="text" id="nama_penerima" name="nama_penerima"
-            value="{{ old('nama_penerima') }}"
-            placeholder="Contoh: Ibu Ratna / Chef Anton (Resto Sehat)" required>
+        <div class="ord-field-icon">
+            <x-icon name="user" />
+            <input type="text" id="nama_penerima" name="nama_penerima"
+                value="{{ old('nama_penerima') }}"
+                placeholder="Contoh: Ibu Ratna / Chef Anton (Resto Sehat)" required>
+        </div>
     </div>
 
     <div class="field">
@@ -155,14 +150,42 @@
 
     <div class="ord-statusbox">
         <div class="ord-statusbox-head">
-            <span>STATUS AWAL SISTEM</span>
-            <span class="pill green">Perlu Dipersiapkan</span>
+            <span>STATUS AWAL PESANAN</span>
+            <span class="ord-status-pill"><span class="dot"></span>Perlu Dipersiapkan</span>
         </div>
         <p>Pesanan akan otomatis masuk ke antrean tab Pesanan Konsumen untuk dijadwalkan pemanenan dan validasi tim packing.</p>
     </div>
 
     <button type="submit" class="btn block ord-submit">Simpan Data Pesanan</button>
 </form>
+
+@if ($todayOrders->isNotEmpty())
+    <div class="ord-history">
+        <div class="ord-history-head">
+            <x-icon name="clock" />
+            <b>Riwayat Input Hari Ini</b>
+            <span class="ord-history-count">{{ $todayOrders->count() }} Pesanan</span>
+        </div>
+
+        @foreach ($todayOrders as $order)
+            <div class="ord-history-card">
+                <span class="ord-history-ico">
+                    <x-icon name="{{ $loop->even ? 'receipt' : 'box' }}" />
+                </span>
+                <div class="ord-history-info">
+                    <b>{{ $order->nama_penerima }} &bull; {{ $order->items->map(fn ($item) => $item->nama_tanaman)->implode(', ') }}</b>
+                    <small>
+                        Rp {{ number_format($order->total_harga, 0, ',', '.') }} &bull;
+                        {{ $order->total_jenis }} jenis &bull;
+                        {{ $order->total_ikat }} ikat &bull;
+                        {{ substr($order->jam_pesanan, 0, 5) }} WIB
+                    </small>
+                </div>
+                <span class="ord-history-badge">Tersimpan</span>
+            </div>
+        @endforeach
+    </div>
+@endif
 
 <template id="rowTemplate">
     <div class="ord-row">
@@ -197,7 +220,6 @@
         const badge = document.getElementById('jenisBadge');
         const totalJenis = document.getElementById('totalJenis');
         const totalIkat = document.getElementById('totalIkat');
-        const mainTanaman = document.getElementById('nama_tanaman');
         const addRow = document.getElementById('addRow');
 
         if (!rows || !template) {
@@ -244,20 +266,7 @@
 
         addRow.addEventListener('click', function () {
             rows.insertAdjacentHTML('beforeend', template.innerHTML.replace(/__INDEX__/g, nextIndex++));
-
-            const last = rows.lastElementChild;
-            if (last && mainTanaman.value) {
-                last.querySelector('select').value = mainTanaman.value;
-            }
-
             refresh();
-        });
-
-        mainTanaman.addEventListener('change', function () {
-            const first = rows.querySelector('.ord-row select');
-            if (first) {
-                first.value = this.value;
-            }
         });
 
         refresh();

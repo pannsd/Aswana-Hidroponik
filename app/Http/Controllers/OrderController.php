@@ -102,6 +102,11 @@ class OrderController extends Controller
     {
         return view('orders.create', [
             'commodities' => $this->commodities(),
+            'todayOrders' => Order::query()
+                ->with('items')
+                ->whereDate('tanggal_pesanan', now()->toDateString())
+                ->orderByDesc('jam_pesanan')
+                ->get(),
         ]);
     }
 

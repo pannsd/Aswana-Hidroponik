@@ -3,134 +3,151 @@
     /* ---------- Daftar pesanan ---------- */
     .ord { padding-bottom: 24px; }
 
-    .ord-search { display: flex; gap: 8px; margin-bottom: 10px; }
-    .ord-search-box { position: relative; flex: 1; }
+    .ord-search {
+        display: flex; align-items: center; min-height: 42px;
+        padding-right: 6px;
+        border: 1px solid rgba(6, 78, 59, .1); border-radius: 16px; background: #fff;
+        box-shadow: 0 1px 1px rgba(0, 0, 0, .05);
+        margin-bottom: 10px;
+    }
+    .ord-search-box { position: relative; flex: 1; min-width: 0; }
     .ord-search-box > svg {
-        position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-        width: 16px; height: 16px; color: var(--muted); pointer-events: none;
+        position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+        width: 16px; height: 16px; color: #94a3b8; pointer-events: none;
     }
     .ord-search-box input {
-        width: 100%; padding: 11px 12px 11px 36px;
-        border: 1px solid var(--line); border-radius: 12px; background: #fff;
-        color: var(--ink); font: inherit; font-size: 11.5px; outline: none;
+        width: 100%; padding: 12px 12px 12px 38px;
+        border: 0; border-radius: 16px; background: transparent;
+        color: var(--ink); font: inherit; font-size: 12px; outline: none;
     }
-    .ord-search-box input:focus {
-        border-color: var(--green700); box-shadow: 0 0 0 3px rgba(46, 125, 91, .12);
-    }
+    .ord-search-box input::placeholder { color: #94a3b8; }
+    .ord-search-box input:focus { border: 0; box-shadow: none; }
     .ord-filter {
-        display: grid; place-items: center; width: 42px; height: 42px;
-        flex: 0 0 auto; border: 1px solid var(--line); border-radius: 12px;
-        background: #fff; color: var(--muted); cursor: pointer;
+        display: grid; place-items: center; width: 34px; height: 34px;
+        flex: 0 0 auto; border: 0; border-radius: 10px;
+        background: transparent; color: #94a3b8; cursor: pointer;
     }
-    .ord-filter.on { background: var(--green900); border-color: var(--green900); color: #fff; }
+    .ord-filter.on { background: transparent; border: 0; color: var(--green900); }
     .ord-filter svg { width: 17px; height: 17px; }
     .ord-chips { margin-bottom: 14px; }
     .ord-chips .chip .count.bad { background: var(--red-soft); color: var(--red); }
     .ord-chips .chip.active .count.bad { background: rgba(255, 255, 255, .22); color: #fff; }
 
     /* laporan mingguan */
-    .ord-report { margin: 2px 0 16px; }
-    .ord-report-head { display: flex; align-items: flex-start; gap: 8px; }
-    .ord-report-ico { flex: 0 0 auto; color: var(--green900); margin-top: 1px; }
-    .ord-report-ico svg { width: 24px; height: 24px; }
+    .ord-report { margin: 2px 0 14px; }
+    .ord-report-head { display: flex; align-items: center; gap: 12px; }
+    .ord-report-ico {
+        display: grid; place-items: center; flex: 0 0 auto;
+        width: 40px; height: 40px; color: #0b4633;
+    }
+    .ord-report-ico svg { width: 32px; height: 32px; }
     .ord-report h2 {
-        margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.4px;
-        line-height: 1.15;
+        margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.3px;
+        line-height: 25px; color: #0b4633;
     }
     .ord-report p {
-        margin: 3px 0 0; max-width: 225px;
-        font-size: 10.5px; line-height: 1.45; color: var(--muted);
+        margin: 3px 0 0; max-width: 270px;
+        font-size: 12px; line-height: 16.5px; color: #688277;
     }
 
     .ord-period {
         position: relative; display: flex; align-items: center; justify-content: center;
-        gap: 6px; width: max-content; margin: 12px auto 14px; padding: 8px 13px;
-        border: 1px solid var(--green100); border-radius: 999px;
-        background: #eef6ec; color: var(--green900);
-        font-size: 11px; font-weight: 700; cursor: pointer;
+        gap: 8px; width: max-content; margin: 12px auto 16px; padding: 9px 17px;
+        border: 1px solid rgba(197, 222, 197, .6); border-radius: 999px;
+        background: #d9ecd9; color: #0b4633;
+        font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .ord-period svg { width: 14px; height: 14px; }
-    .ord-period .ord-period-chev { transform: rotate(90deg); }
+    .ord-period svg { width: 16px; height: 16px; }
+    .ord-period .ord-period-chev { width: 14px; height: 14px; transform: rotate(90deg); }
     .ord-period input[type="date"] {
         position: absolute; inset: 0; width: 100%; height: 100%;
         opacity: 0; cursor: pointer; border: 0;
     }
 
-    .ord-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ord-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
     .ord-metric {
-        display: flex; flex-direction: column; min-height: 94px; padding: 12px;
-        background: #fff; border: 1px solid var(--line); border-radius: 16px;
+        display: flex; flex-direction: column; height: 96px; padding: 14px;
+        background: #fff; border: 1px solid rgba(6, 78, 59, .1); border-radius: 16px;
     }
+    .ord-metric + .ord-metric { height: 110px; }
     .ord-metric > span {
-        font-size: 10.5px; font-weight: 600; line-height: 1.3; color: var(--muted);
+        max-width: 112px;
+        font-size: 11px; font-weight: 500; line-height: 13.75px; color: #64748b;
     }
+    .ord-metric + .ord-metric > span { max-width: 96px; }
     .ord-metric b {
-        margin-top: auto; font-size: 20px; font-weight: 800; letter-spacing: -0.6px;
-        line-height: 1.1; color: var(--green900);
+        margin-top: auto; font-size: 20px; font-weight: 700; letter-spacing: -0.3px;
+        line-height: 20px; color: #1b4d3e;
     }
-    .ord-metric small { margin-top: 1px; font-size: 9.5px; font-weight: 600; color: var(--muted); }
+    .ord-metric + .ord-metric b {
+        margin-top: 17px; font-size: 15px; letter-spacing: -0.375px; line-height: 15px;
+    }
+    .ord-metric small { margin-top: 6px; font-size: 10px; font-weight: 500; line-height: 15px; color: #64748b; }
 
     /* judul & filter daftar */
     .ord-list-head {
         display: flex; align-items: center; gap: 8px;
-        margin: 4px 2px 10px;
+        margin: 16px 2px 10px;
     }
     .ord-list-title {
         display: flex; align-items: center; gap: 6px;
-        font-size: 13px; font-weight: 800; letter-spacing: -0.2px;
+        font-size: 14px; font-weight: 700; letter-spacing: -0.35px; color: #1b4d3e;
     }
-    .ord-list-title svg { width: 16px; height: 16px; color: var(--green900); }
+    .ord-list-title svg { width: 15px; height: 15px; color: #1b4d3e; }
     .ord-select { position: relative; margin-left: auto; }
     .ord-select select {
-        appearance: none; padding: 6px 24px 6px 11px;
-        border: 1px solid var(--line); border-radius: 999px; background: #fff;
-        font: inherit; font-size: 9.5px; font-weight: 700; color: var(--ink);
+        appearance: none; padding: 5px 26px 5px 11px;
+        border: 1px solid rgba(226, 232, 240, .8); border-radius: 999px; background: #fff;
+        font: inherit; font-size: 11px; font-weight: 500; color: #475569;
         outline: none; cursor: pointer;
     }
     .ord-select > svg {
-        position: absolute; right: 8px; top: 50%; transform: translateY(-50%) rotate(90deg);
-        width: 11px; height: 11px; color: var(--muted); pointer-events: none;
+        position: absolute; right: 9px; top: 50%; transform: translateY(-50%) rotate(90deg);
+        width: 12px; height: 12px; color: #94a3b8; pointer-events: none;
     }
 
     /* kartu pesanan */
     .ord-card {
         display: grid; grid-template-columns: minmax(0, 1fr) auto 14px;
-        gap: 2px 8px; align-items: start;
-        margin-bottom: 10px; padding: 12px 12px 12px 14px;
-        background: #fff; border: 1px solid var(--line); border-radius: 14px;
+        gap: 2px 6px; align-items: center;
+        margin-bottom: 8px; padding: 13px;
+        background: #fff; border: 1px solid rgba(6, 78, 59, .1); border-radius: 12px;
     }
-    .ord-info { min-width: 0; }
-    .ord-headline { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
-    .ord-code { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; }
+    .ord-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .ord-headline { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .ord-code { flex: 0 0 auto; font-size: 12px; font-weight: 700; line-height: 16px; color: #1e293b; }
     .ord-name {
-        overflow: hidden; font-size: 11.5px; font-weight: 800;
+        overflow: hidden; font-size: 12px; font-weight: 600; line-height: 16px; color: #334155;
         white-space: nowrap; text-overflow: ellipsis;
     }
     .ord-items {
-        margin-top: 2px; overflow: hidden;
-        font-size: 9.8px; color: var(--muted);
+        overflow: hidden;
+        font-size: 11px; line-height: 16.5px; color: #64748b;
         white-space: nowrap; text-overflow: ellipsis;
     }
     .ord-date {
-        display: flex; align-items: center; gap: 4px; margin-top: 4px;
-        font-size: 9.3px; color: var(--muted);
+        display: flex; align-items: center; gap: 4px; margin-top: 2px;
+        font-size: 10px; line-height: 15px; color: #94a3b8;
     }
     .ord-date svg { width: 10px; height: 10px; flex: 0 0 auto; }
-    .ord-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-    .ord-price { font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+    .ord-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .ord-price { font-size: 12px; font-weight: 700; line-height: 16px; color: #1e293b; white-space: nowrap; }
     .ord-status { margin: 0; }
     .ord-status select {
-        appearance: none; padding: 4px 10px; border: 0; border-radius: 999px;
-        font: inherit; font-size: 9px; font-weight: 800; cursor: pointer;
-        text-align: center; outline: none;
+        appearance: none; padding: 3px 9px 3px 20px;
+        border: 1px solid transparent; border-radius: 999px;
+        font: inherit; font-size: 10px; font-weight: 500; line-height: 15px;
+        cursor: pointer; text-align: center; outline: none;
+        background-repeat: no-repeat; background-position: 8px center; background-size: 6px 6px;
+        background-image: radial-gradient(circle, currentColor 0 2.5px, transparent 3px);
     }
-    .ord-badge-perlu_dipersiapkan { background: rgba(107, 127, 114, .14); color: #56695d; }
-    .ord-badge-diproses { background: var(--blue-soft); color: var(--blue); }
-    .ord-badge-selesai { background: rgba(46, 125, 91, .13); color: var(--green600); }
-    .ord-badge-dibatalkan { background: var(--red-soft); color: var(--red); }
+    .ord-badge-perlu_dipersiapkan { background-color: #f1f5f9; border-color: #e2e8f0; color: #475569; background-image: radial-gradient(circle, #94a3b8 0 2.5px, transparent 3px); }
+    .ord-badge-diproses { background-color: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; background-image: radial-gradient(circle, #3b82f6 0 2.5px, transparent 3px); }
+    .ord-badge-selesai { background-color: #ecfdf5; border-color: #a7f3d0; color: #047857; background-image: radial-gradient(circle, #10b981 0 2.5px, transparent 3px); }
+    .ord-badge-dibatalkan { background-color: #fef2f2; border-color: #fecaca; color: #b91c1c; background-image: radial-gradient(circle, #ef4444 0 2.5px, transparent 3px); }
     .ord-chev {
         display: grid; place-items: center; align-self: center;
-        width: 14px; height: 20px; color: var(--muted); cursor: pointer;
+        width: 14px; height: 20px; color: #94a3b8; cursor: pointer;
     }
     .ord-chev svg { width: 13px; height: 13px; }
 
@@ -144,25 +161,25 @@
 
     /* ---------- Form input pesanan ---------- */
     .ord-intro {
-        margin-bottom: 14px; padding: 14px;
-        border: 1px solid var(--green100); border-radius: 16px; background: #eef6ec;
+        margin-bottom: 16px; padding: 17px;
+        border: 1px solid #dcede2; border-radius: 16px; background: #eaf5ee;
     }
-    .ord-intro b { display: block; font-size: 13px; font-weight: 800; color: var(--green900); }
-    .ord-intro p { margin: 4px 0 0; font-size: 10.5px; line-height: 1.5; color: var(--muted); }
+    .ord-intro b { display: block; font-size: 16px; font-weight: 700; line-height: 20px; color: #003926; }
+    .ord-intro p { margin: 4px 0 0; font-size: 12px; line-height: 19.5px; color: #4b5563; }
 
-    .ord-form-head { display: flex; align-items: center; margin: 0 2px 10px; }
-    .ord-form-head b { font-size: 13px; font-weight: 800; letter-spacing: -0.2px; }
-    .ord-form-head span { margin-left: auto; font-size: 9.5px; color: var(--muted); }
+    .ord-form-head { display: flex; align-items: center; margin: 0 2px 12px; }
+    .ord-form-head b { font-size: 14px; font-weight: 700; letter-spacing: -0.2px; color: #111827; }
+    .ord-form-head span { margin-left: auto; font-size: 11px; font-weight: 500; color: #9ca3af; }
 
-    .ord-form .field { margin-bottom: 13px; }
-    .label-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; padding: 0 1px; }
-    .label-row label { display: block; margin: 0; font-size: 11px; font-weight: 700; color: var(--ink); }
-    .label-row .label-hint { margin-left: auto; font-size: 9.3px; color: var(--muted); }
+    .ord-form .field { margin-bottom: 16px; }
+    .label-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; padding: 0 1px; }
+    .label-row label { display: block; margin: 0; font-size: 12px; font-weight: 600; color: #1f2937; }
+    .label-row .label-hint { margin-left: auto; font-size: 11px; color: #9ca3af; }
 
     .ord-form .field input,
     .ord-form .field select {
-        width: 100%; padding: 11px 13px;
-        border: 1px solid var(--line); border-radius: 12px; background: #fff;
+        width: 100%; padding: 11px 15px;
+        border: 1px solid #e5e7eb; border-radius: 12px; background: #fafbf9;
         color: var(--ink); font: inherit; font-size: 12px; outline: none;
         transition: border-color .15s, box-shadow .15s;
     }
@@ -170,96 +187,156 @@
     .ord-form .field select:focus {
         border-color: var(--green700); box-shadow: 0 0 0 3px rgba(46, 125, 91, .12);
     }
-    .ord-form .field .hint { margin-top: 5px; font-size: 9.3px; color: var(--muted); }
+    .ord-form .field .hint { margin-top: 4px; font-size: 10px; color: #9ca3af; }
+
+    .ord-field-icon { position: relative; }
+    .ord-field-icon > svg {
+        position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+        width: 16px; height: 16px; color: #9ca3af; pointer-events: none;
+    }
+    .ord-field-icon input { padding-left: 37px !important; }
 
     .ord-block {
-        margin-bottom: 13px; padding: 12px;
-        border: 1px solid var(--line); border-radius: 14px; background: #fff;
+        margin-bottom: 0; padding: 15px;
+        border: 1px solid #72c08a; border-radius: 16px; background: #fff;
     }
-    .ord-block-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-    .ord-block-head > span:first-child { font-size: 11px; font-weight: 800; }
+    .ord-block-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .ord-block-head > span:first-child { font-size: 12px; font-weight: 700; color: #111827; }
     .ord-block-head .pill { margin-left: auto; }
-    .ord-block-head .pill.green { background: #dcefd9; color: var(--green700); }
+    .ord-block-head .pill.green {
+        padding: 2px 8px; background: #d8eadb; color: #1e5733;
+        font-size: 10px; font-weight: 600;
+    }
 
     .ord-row {
         display: grid; grid-template-columns: minmax(0, 1fr) 96px 26px;
         gap: 8px; align-items: end;
-        padding: 9px 0; border-bottom: 1px solid var(--line);
+        padding: 9px 0; border-bottom: 1px solid #f3f4f6;
     }
     .ord-col small {
         display: block; margin-bottom: 4px;
-        font-size: 8.5px; font-weight: 600; color: var(--muted);
+        font-size: 9px; font-weight: 600; color: #9ca3af;
     }
     .ord-col select,
     .ord-col input {
         width: 100%; padding: 9px 10px;
-        border: 1px solid var(--line); border-radius: 10px; background: #fff;
+        border: 1px solid #e5e7eb; border-radius: 10px; background: #fafbf9;
         color: var(--ink); font: inherit; font-size: 11px; outline: none;
     }
     .ord-col select:focus,
     .ord-col input:focus { border-color: var(--green700); }
     .ord-qty-wrap {
         display: flex; align-items: center; overflow: hidden;
-        border: 1px solid var(--line); border-radius: 10px; background: #fff;
+        border: 1px solid #e5e7eb; border-radius: 10px; background: #fafbf9;
     }
-    .ord-qty-wrap input { width: 100%; padding: 9px 8px; border: 0; border-radius: 0; }
-    .ord-qty-wrap span { padding: 0 8px; font-size: 9.5px; font-weight: 600; color: var(--muted); }
+    .ord-qty-wrap input { width: 100%; padding: 9px 8px; border: 0; border-radius: 0; background: transparent; }
+    .ord-qty-wrap span { padding: 0 8px; font-size: 10px; font-weight: 600; color: #9ca3af; }
     .ord-del {
         display: grid; place-items: center; width: 26px; height: 36px;
         border: 0; background: none; color: var(--red); cursor: pointer;
     }
     .ord-del svg { width: 15px; height: 15px; }
-    .ord-del[disabled] { color: var(--line); cursor: not-allowed; }
+    .ord-del[disabled] { color: #e5e7eb; cursor: not-allowed; }
 
     .ord-add {
         display: flex; align-items: center; justify-content: center; gap: 6px;
-        width: 100%; margin-top: 10px; padding: 9px;
-        border: 1px solid var(--line); border-radius: 10px; background: #fff;
-        color: var(--green900); font: inherit; font-size: 10.5px; font-weight: 700;
+        width: 100%; margin-top: 12px; padding: 11px;
+        border: 1px solid #2d7a4d; border-radius: 12px; background: #fff;
+        color: #1e6b3f; font: inherit; font-size: 12px; font-weight: 600;
         cursor: pointer;
     }
-    .ord-add svg { width: 13px; height: 13px; }
+    .ord-add svg { width: 16px; height: 16px; }
 
-    .ord-summary { margin-bottom: 13px; padding: 12px 14px; border-radius: 12px; background: #eef6ec; }
-    .ord-summary > b { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 800; }
+    .ord-summary { margin-bottom: 16px; padding: 13px; border-radius: 12px; background: #f5fbf4; }
+    .ord-summary > b { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 700; color: #1f2937; }
     .ord-sum-row {
         display: flex; justify-content: space-between; gap: 10px;
-        padding: 1.5px 0; font-size: 10px; color: var(--muted);
+        font-size: 12px; line-height: 16px; color: #4b5563;
     }
-    .ord-sum-row b { font-size: 10.5px; font-weight: 800; color: var(--green900); }
+    .ord-sum-row + .ord-sum-row { margin-top: 6px; }
+    .ord-sum-row b { font-size: 12px; font-weight: 700; color: #14532d; }
 
     .ord-prefix { position: relative; }
     .ord-prefix > span {
-        position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-        font-size: 11px; font-weight: 700; color: var(--muted); pointer-events: none;
+        position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+        font-size: 12px; font-weight: 600; color: #6b7280; pointer-events: none;
     }
-    .ord-prefix input { padding-left: 34px !important; }
+    .ord-prefix input { padding-left: 40px !important; }
 
     .ord-datetime { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .ord-datetime .ord-input-icon { position: relative; }
     .ord-datetime .ord-input-icon > svg {
-        position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
-        width: 14px; height: 14px; color: var(--muted); pointer-events: none;
+        position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+        width: 16px; height: 16px; color: #6b7280; pointer-events: none;
     }
-    .ord-datetime .ord-input-icon input { padding-left: 32px; padding-right: 12px; font-size: 11px; }
+    .ord-datetime .ord-input-icon input {
+        padding: 10px 12px 10px 37px; font-size: 12px; background: #fafbf9;
+    }
+    .ord-datetime input[type="date"]::-webkit-calendar-picker-indicator { display: none; }
     .ord-time { position: relative; }
-    .ord-time input { padding-right: 36px !important; }
+    .ord-time input { padding-right: 40px !important; }
     .ord-time input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
     .ord-time .ord-wib {
-        position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-        font-size: 8.5px; font-weight: 700; color: var(--muted); pointer-events: none;
+        position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+        font-size: 10px; font-weight: 500; color: #9ca3af; pointer-events: none;
     }
 
     .ord-statusbox {
-        margin: 2px 0 14px; padding: 12px 13px;
-        border: 1px solid var(--green100); border-radius: 14px; background: #eef6ec;
+        margin: 2px 0 16px; padding: 15px;
+        border: 1px solid #dcede2; border-radius: 16px; background: #f5fbf4;
     }
     .ord-statusbox-head { display: flex; align-items: center; gap: 8px; }
     .ord-statusbox-head > span:first-child {
-        font-size: 8.5px; font-weight: 800; letter-spacing: .45px; color: var(--muted);
+        font-size: 10px; font-weight: 700; letter-spacing: .25px; color: #374151;
+        text-transform: uppercase;
     }
-    .ord-statusbox-head .pill { margin-left: auto; background: #dcefd9; color: var(--green700); }
-    .ord-statusbox p { margin: 8px 0 0; font-size: 9.8px; line-height: 1.5; color: var(--muted); }
+    .ord-status-pill {
+        display: inline-flex; align-items: center; gap: 4px; margin-left: auto;
+        padding: 2px 8px; border-radius: 999px;
+        background: #d3e8d7; color: #1e5c32; font-size: 10px; font-weight: 600;
+    }
+    .ord-status-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: #1e5c32; }
+    .ord-statusbox p { margin: 8px 0 0; font-size: 11px; line-height: 15.5px; color: #4b5563; }
 
-    .ord-submit { width: 100%; padding: 13px; border-radius: 12px; font-size: 11.5px; }
+    .ord-submit {
+        width: 100%; padding: 14px; border-radius: 12px;
+        background: #003926; font-size: 12px; font-weight: 700;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1);
+    }
+
+    /* riwayat input hari ini */
+    .ord-history {
+        display: flex; flex-direction: column; gap: 12px;
+        margin-top: 8px; padding-top: 9px; border-top: 1px solid #e5e7eb;
+    }
+    .ord-history-head { display: flex; align-items: center; gap: 6px; }
+    .ord-history-head > svg { width: 16px; height: 16px; color: #4b5563; flex: 0 0 auto; }
+    .ord-history-head b { font-size: 12px; font-weight: 700; color: #111827; }
+    .ord-history-count {
+        margin-left: auto; padding: 2px 8px; border-radius: 6px;
+        background: #f3f4f6; color: #4b5563; font-size: 10px; font-weight: 500;
+    }
+    .ord-history-card {
+        display: flex; align-items: center; gap: 10px;
+        padding: 13px; background: #fff; border: 1px solid #f3f4f6; border-radius: 12px;
+    }
+    .ord-history-ico {
+        display: grid; place-items: center; flex: 0 0 auto;
+        width: 40px; height: 40px; border-radius: 12px; background: #eaf5ee; color: #1e5733;
+    }
+    .ord-history-ico svg { width: 20px; height: 20px; }
+    .ord-history-info { flex: 1; min-width: 0; }
+    .ord-history-info b {
+        display: block; overflow: hidden;
+        font-size: 12px; font-weight: 700; line-height: 16px; color: #1f2937;
+        white-space: nowrap; text-overflow: ellipsis;
+    }
+    .ord-history-info small {
+        display: block; margin-top: 2px;
+        font-size: 10px; line-height: 15px; color: #6b7280;
+    }
+    .ord-history-badge {
+        flex: 0 0 auto; padding: 2px 8px; border-radius: 6px;
+        background: #e4f3e8; color: #196538; font-size: 10px; font-weight: 600;
+    }
 </style>
