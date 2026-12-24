@@ -119,7 +119,7 @@ class OrderController extends Controller
 
         $validated = $request->validate($this->orderRules(), $this->orderMessages());
 
-        DB::transaction(function () use ($validated) {
+        $order = DB::transaction(function () use ($validated) {
             $order = Order::create([
                 'user_id' => auth()->id(),
                 'nama_pesanan' => $validated['nama_pesanan'],
@@ -138,9 +138,15 @@ class OrderController extends Controller
                     'jumlah_ikat' => $item['jumlah_ikat'],
                 ]);
             }
+
+            return $order;
         });
 
-        return redirect()->route('pesanan')->with('success', 'Data pesanan berhasil disimpan.');
+        return redirect()->route('pesanan')
+            ->with('success', 'Pesanan berhasil disimpan')
+            ->with('toast_detail', $this->orderCode($order->id).' • '.$order->nama_penerima)
+            ->with('toast_action_url', route('pesanan.show', $order))
+            ->with('toast_action_label', 'Lihat Detail');
     }
 
     /**
@@ -198,7 +204,8 @@ class OrderController extends Controller
         });
 
         return redirect()->route('pesanan.show', $order)
-            ->with('success', 'Data pesanan berhasil diperbarui.');
+            ->with('success', 'Perubahan pesanan tersimpan')
+            ->with('toast_detail', $this->orderCode($order->id).' • '.$order->nama_penerima);
     }
 
     /**
@@ -206,9 +213,12 @@ class OrderController extends Controller
      */
     public function destroy(Order $order)
     {
+        $detail = $this->orderCode($order->id).' • '.$order->nama_penerima;
         $order->update(['status' => 'dibatalkan']);
 
-        return redirect()->route('pesanan')->with('success', 'Pesanan dibatalkan.');
+        return redirect()->route('pesanan')
+            ->with('success', 'Pesanan dibatalkan')
+            ->with('toast_detail', $detail);
     }
 
     public function updateStatus(Request $request, Order $order)
@@ -217,9 +227,23 @@ class OrderController extends Controller
             'status' => 'required|in:perlu_dipersiapkan,diproses,selesai,dibatalkan',
         ]);
 
+        $statusLabels = [
+            'perlu_dipersiapkan' => 'Perlu Dipersiapkan',
+            'diproses' => 'Diproses',
+            'selesai' => 'Selesai & Diterima',
+            'dibatalkan' => 'Dibatalkan',
+        ];
+
         $order->update(['status' => $request->status]);
 
-        return redirect()->route('pesanan')->with('success', 'Status pesanan diperbarui.');
+        return redirect()->route('pesanan')
+            ->with('success', 'Status pesanan diperbarui')
+            ->with('toast_detail', $this->orderCode($order->id).' • '.($statusLabels[$order->status] ?? $order->status));
+    }
+
+    private function orderCode(int $id): string
+    {
+        return '#ORD-'.str_pad((string) $id, 4, '0', STR_PAD_LEFT);
     }
 
     private function orderRules(): array

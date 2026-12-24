@@ -31,9 +31,16 @@
     </div>
 
     @if (($errors ?? null)?->any())
-        <div class="alert err">
-            <x-icon name="alert" />
-            <span>{{ $errors->first() }}</span>
+        <div class="ord-err-sticky" role="alert" aria-live="assertive">
+            <div class="ord-err-head">
+                <x-icon name="alert" />
+                <b>Data belum bisa disimpan{{ $errors->count() > 1 ? ' ('.$errors->count().' kesalahan)' : '' }}</b>
+            </div>
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
         </div>
     @endif
 
@@ -246,6 +253,18 @@
         });
 
         refresh();
+    })();
+
+    (function () {
+        const form = document.getElementById('orderForm');
+        const submit = form && form.querySelector('button[type="submit"]');
+        if (!form || !submit) return;
+
+        form.addEventListener('submit', function () {
+            if (submit.disabled) return;
+            submit.disabled = true;
+            submit.textContent = 'Menyimpan...';
+        });
     })();
 </script>
 @endpush

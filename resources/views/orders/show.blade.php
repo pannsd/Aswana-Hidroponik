@@ -62,11 +62,10 @@
         <a href="{{ route('pesanan.edit', $order) }}" class="btn block">Edit Pesanan</a>
 
         @if ($statusKey !== 'dibatalkan')
-            <form method="POST" action="{{ route('pesanan.destroy', $order) }}"
-                onsubmit="return confirm('Batalkan pesanan ini?')">
+            <form method="POST" action="{{ route('pesanan.destroy', $order) }}" id="cancelOrderForm">
                 @csrf
                 @method('DELETE')
-                <button type="submit">Batalkan Pesanan</button>
+                <button type="submit" class="ord-detail-cancel">Batalkan Pesanan</button>
             </form>
         @endif
 
@@ -74,3 +73,28 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        const form = document.getElementById('cancelOrderForm');
+        if (!form) return;
+
+        form.addEventListener('submit', function (event) {
+            if (!window.confirm('Batalkan pesanan ini?')) {
+                event.preventDefault();
+                return;
+            }
+
+            const button = form.querySelector('button[type="submit"]');
+            if (!button || button.disabled) {
+                event.preventDefault();
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = 'Membatalkan...';
+        });
+    })();
+</script>
+@endpush

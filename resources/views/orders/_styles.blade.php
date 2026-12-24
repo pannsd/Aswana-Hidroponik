@@ -172,6 +172,22 @@
     .ord-form-head span { margin-left: auto; font-size: 11px; font-weight: 500; color: #9ca3af; }
 
     .ord-form .field { margin-bottom: 16px; }
+
+    /* ringkasan error tetap terlihat walau form di-scroll ke bawah */
+    .ord-err-sticky {
+        /* bersisik di bawah toast error agar keduanya tak saling menutupi */
+        position: sticky; top: 80px; z-index: 20;
+        margin: -14px -14px 14px; padding: 11px 14px;
+        background: #fbecea; border-bottom: 1px solid #f3d3cf; color: #9b2c2c;
+        box-shadow: 0 6px 14px -8px rgba(155, 44, 44, .35);
+    }
+    .ord-err-head { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+    .ord-err-head svg { width: 15px; height: 15px; flex: 0 0 auto; }
+    .ord-err-sticky ul {
+        margin: 4px 0 0 22px; padding: 0;
+        font-family: var(--font); font-size: 11px; font-weight: 400; line-height: 16px;
+    }
+
     .label-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; padding: 0 1px; }
     .label-row label { display: block; margin: 0; font-size: 12px; font-weight: 600; color: #1f2937; }
     .label-row .label-hint { margin-left: auto; font-size: 11px; color: #9ca3af; }
@@ -303,6 +319,7 @@
         background: #003926; font-size: 12px; font-weight: 700;
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1);
     }
+    .ord-submit[disabled] { opacity: .72; cursor: wait; }
 
     /* riwayat input hari ini */
     .ord-history {
@@ -368,10 +385,12 @@
     .ord-detail-meta span { color: #64748b; }
     .ord-detail-meta b { text-align: right; color: #1f2937; }
     .ord-detail-actions { display: flex; flex-direction: column; gap: 10px; }
+    .ord-detail-actions form { margin: 0; }
     .ord-detail-cancel {
         width: 100%; padding: 11px; border: 1px solid #fecaca; border-radius: 12px;
         background: #fff; color: #b91c1c; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
     }
+    .ord-detail-cancel[disabled] { opacity: .72; cursor: wait; }
     .ord-detail-back {
         text-align: center; color: #64748b; font-size: 11px; font-weight: 600;
     }

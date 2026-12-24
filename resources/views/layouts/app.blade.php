@@ -61,19 +61,7 @@
             <main class="app-content">
         @endif
 
-            @if (session('success'))
-                <div class="alert ok">
-                    <x-icon name="check" />
-                    <span>{{ session('success') }}</span>
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="alert err">
-                    <x-icon name="alert" />
-                    <span>{{ session('error') }}</span>
-                </div>
-            @endif
+            <x-toast />
 
             @yield('content')
         </main>
