@@ -20,6 +20,9 @@ class DatabaseSeeder extends Seeder
         );
 
         $this->call(PlantingSeeder::class);
+        $this->call(PlantSeeder::class);
         $this->call(InventorySeeder::class);
+        $this->call(NutritionSeeder::class);
+        $this->call(DataTanamSeeder::class);
     }
 }

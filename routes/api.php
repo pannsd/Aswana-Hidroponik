@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthApiController;
 use App\Http\Controllers\Api\InventoryItemController;
 use App\Http\Controllers\Api\InventoryLogController;
+use App\Http\Controllers\Api\NutritionApiController;
 use App\Http\Controllers\Api\OrderApiController;
 use App\Http\Controllers\Api\PlantingApiController;
 use App\Http\Controllers\Api\UserApiController;
@@ -25,6 +26,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/inventory-items', [InventoryItemController::class, 'index']);
     Route::get('/inventory-items/{id}', [InventoryItemController::class, 'show']);
     Route::get('/inventory-logs', [InventoryLogController::class, 'index']);
+
+    // Modul Nutrisi Tandon (mobile): catat pemakaian, stok A/B berkurang setelah konfirmasi
+    Route::get('/nutrisi/tandoons', [NutritionApiController::class, 'tandoons']);
+    Route::get('/nutrisi', [NutritionApiController::class, 'index']);
+    Route::post('/nutrisi', [NutritionApiController::class, 'store']);
+    Route::patch('/nutrisi/{usage}/batal', [NutritionApiController::class, 'void']);
 
     // Create, Update, Delete Users (Dikunci khusus role:owner)
     Route::middleware('role:owner')->group(function () {

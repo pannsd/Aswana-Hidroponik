@@ -49,6 +49,9 @@
         <a href="{{ route('inventory.laporan') }}" class="chip">
             Laporan
         </a>
+        <a href="{{ route('nutrition.index') }}" class="chip">
+            Nutrisi Tandon
+        </a>
     </div>
 
     <div class="inv-group-title">{{ $groupLabel }}</div>

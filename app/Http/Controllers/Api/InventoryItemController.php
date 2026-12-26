@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 class InventoryItemController extends Controller
 {
-    // GET /api/inventory-items  (opsional: ?low_stock=1)
+
     public function index(Request $request)
     {
         $query = InventoryItem::query()->orderBy('name');
@@ -21,7 +21,6 @@ class InventoryItemController extends Controller
         return InventoryItemResource::collection($query->paginate(15));
     }
 
-    // GET /api/inventory-items/{id}  (otomatis 404 jika tidak ada)
     public function show($id)
     {
         return new InventoryItemResource(InventoryItem::findOrFail($id));

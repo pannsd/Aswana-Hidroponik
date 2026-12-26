@@ -12,7 +12,8 @@
         </div>
     </div>
 
-    <form action="{{ route('users.store') }}" method="POST" class="form-card">
+    <form action="{{ route('users.store') }}" method="POST" class="form-card"
+        onsubmit="return confirm('Simpan user baru ini? Akun langsung aktif dan bisa masuk ke aplikasi.')">
         @csrf
 
         <div class="field">

@@ -195,7 +195,8 @@
                         @method('PATCH')
                         <select name="status" id="ord-status-{{ $order->id }}"
                             class="ord-badge {{ $badgeClass }}"
-                            aria-label="Ubah status pesanan ini" onchange="this.form.submit()">
+                            aria-label="Ubah status pesanan ini"
+                            onchange="if (confirm('Ubah status pesanan menjadi ' + this.options[this.selectedIndex].text + '?')) { this.form.submit(); } else { this.value = '{{ $statusKey }}'; }">
                             @foreach ($statusLabels as $value => $label)
                                 <option value="{{ $value }}" {{ $statusKey === $value ? 'selected' : '' }}>{{ $label }}</option>
                             @endforeach

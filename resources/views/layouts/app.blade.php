@@ -26,7 +26,8 @@
                     @endif
                 </div>
                 <div class="header-actions">
-                    <form action="{{ route('logout') }}" method="POST">
+                    <form action="{{ route('logout') }}" method="POST"
+                        onsubmit="return confirm('Keluar dari akun ini?')">
                         @csrf
                         <button type="submit" class="icon-btn" aria-label="Keluar" title="Keluar">
                             <x-icon name="logout" />
@@ -49,7 +50,8 @@
                     <div class="app-subtitle">@yield('page', 'Beranda')</div>
                 </div>
                 <div class="header-actions">
-                    <form action="{{ route('logout') }}" method="POST">
+                    <form action="{{ route('logout') }}" method="POST"
+                        onsubmit="return confirm('Keluar dari akun ini?')">
                         @csrf
                         <button type="submit" class="icon-btn" aria-label="Keluar" title="Keluar">
                             <x-icon name="logout" />
@@ -78,7 +80,7 @@
                 <a href="{{ route('tables.index') }}"
                     class="nav-item {{ request()->routeIs('tables.*', 'plantings.*') ? 'active' : '' }}">
                     <span class="nav-ico"><x-icon name="sprout" /></span>
-                    Meja
+                    Tanam
                 </a>
                 @if (auth()->user()?->role === 'owner')
                     <a href="{{ route('pesanan') }}"
@@ -88,7 +90,7 @@
                     </a>
                 @endif
                 <a href="{{ route('inventaris') }}"
-                    class="nav-item {{ request()->routeIs('inventaris', 'inventory.*') ? 'active' : '' }}">
+                    class="nav-item {{ request()->routeIs('inventaris', 'inventory.*', 'nutrition.*') ? 'active' : '' }}">
                     <span class="nav-ico"><x-icon name="box" /></span>
                     Inventaris
                 </a>

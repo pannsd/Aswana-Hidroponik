@@ -528,6 +528,11 @@ svg {
     color: var(--green600);
 }
 
+.pill.gray {
+    background: #eef1ef;
+    color: var(--muted);
+}
+
 .chip-row {
     display: flex;
     gap: 6px;

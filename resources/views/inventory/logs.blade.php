@@ -23,7 +23,8 @@
         </div>
     </div>
 
-    <form action="{{ route('inventory.logs.store') }}" method="POST" class="form-card">
+    <form action="{{ route('inventory.logs.store') }}" method="POST" class="form-card"
+        onsubmit="return confirm('Simpan mutasi stok ini? Stok item akan diperbarui sesuai tipe mutasi.')">
         @csrf
 
         <div class="field">
@@ -93,6 +94,11 @@
                             {{ $log->created_at->translatedFormat('d M Y H:i') }}
                             &middot; {{ $log->user?->name ?? 'Sistem' }}
                         </small>
+                        @if ($log->used_for || $log->note)
+                            <small style="display: block; margin-top: 1px">
+                                {{ $log->used_for ?? $log->note }}
+                            </small>
+                        @endif
                     </div>
                     <span class="inv-log-qty {{ $log->type }}">
                         {{ $log->type === 'in' ? '+' : '-' }}{{ $log->quantity }}

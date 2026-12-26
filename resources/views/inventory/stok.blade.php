@@ -43,7 +43,8 @@
         </div>
     </div>
 
-    <form action="{{ route('inventory.stok', $item) }}" method="POST" class="form-card">
+    <form action="{{ route('inventory.stok', $item) }}" method="POST" class="form-card"
+        onsubmit="return confirm('{{ $mode === 'kurang' ? 'Simpan pemakaian ini? Stok barang akan dikurangi sesuai jumlah.' : 'Simpan penambahan stok ini? Stok barang akan ditambah sesuai jumlah.' }}')">
         @csrf
         <input type="hidden" name="mode" value="{{ $mode }}">
 

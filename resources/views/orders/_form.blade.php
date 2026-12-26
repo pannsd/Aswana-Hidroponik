@@ -12,7 +12,8 @@
     $statusSekarang = $isEdit ? $order->status : 'perlu_dipersiapkan';
 @endphp
 
-<form method="POST" action="{{ $action }}" class="ord-form" id="orderForm">
+<form method="POST" action="{{ $action }}" class="ord-form" id="orderForm"
+    onsubmit="return confirm('{{ $isEdit ? 'Simpan perubahan data pesanan ini?' : 'Simpan data pesanan baru? Pesanan akan masuk antrean Pesanan Konsumen.' }}')">
     @csrf
     @if ($isEdit)
         @method('PATCH')

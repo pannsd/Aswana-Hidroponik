@@ -12,7 +12,8 @@
         </div>
     </div>
 
-    <form action="{{ route('users.update', $user) }}" method="POST" class="form-card">
+    <form action="{{ route('users.update', $user) }}" method="POST" class="form-card"
+        onsubmit="return confirm('Simpan perubahan data user ini?')">
         @csrf
         @method('PUT')
 

@@ -16,7 +16,8 @@
         </div>
     </div>
 
-    <form action="{{ route('inventory.store') }}" method="POST" class="form-card">
+    <form action="{{ route('inventory.store') }}" method="POST" class="form-card"
+        onsubmit="return confirm('Simpan data pembelian barang ini? Stok barang akan ditambah otomatis.')">
         @csrf
 
         <div class="inv-form-head">

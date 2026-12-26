@@ -45,7 +45,8 @@
             </div>
         @endif
 
-        <form action="{{ url('/register') }}" method="POST" class="space-y-4">
+        <form action="{{ url('/register') }}" method="POST" class="space-y-4"
+            onsubmit="return confirm('Daftarkan akun baru dengan data ini?')">
             @csrf
 
             <div>

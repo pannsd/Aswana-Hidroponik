@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BatchPlant;
 use App\Models\InventoryItem;
+use App\Models\NutritionUsage;
 use App\Models\Order;
 use App\Models\PlantingTable;
-use App\Models\TablePlanting;
+use App\Models\Tandon;
 use App\Models\User;
+use App\Services\NutritionUsageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 
 class AuthController extends Controller
 {
@@ -92,9 +96,11 @@ class AuthController extends Controller
 
         $totalMeja = PlantingTable::count();
         $totalKapasitas = (int) PlantingTable::sum('kapasitas_lubang');
-        $totalTanamanAktif = (int) TablePlanting::where('status', 'aktif')->sum('jumlah_tanam');
+        $totalTanamanAktif = (int) BatchPlant::query()
+            ->where('status', 'aktif')
+            ->sum('jumlah_lubang');
         $sisaLubang = max(0, $totalKapasitas - $totalTanamanAktif);
-        $totalSiklusPanen = TablePlanting::where('status', 'panen')->count();
+        $totalSiklusPanen = BatchPlant::query()->where('status', 'panen')->count();
 
         // Ringkasan pesanan minggu ini (Senin–Minggu).
         $startOfWeek = now()->startOfWeek();
@@ -120,24 +126,27 @@ class AuthController extends Controller
             ->whereDate('tanggal_pesanan', now()->toDateString())
             ->count();
 
-        $pendingBatches = Order::query()
+        // Pesanan yang sudah masuk dan perlu dikonfirmasi/dipersiapkan.
+        $pendingOrders = Order::query()
             ->where('status', 'perlu_dipersiapkan')
             ->count();
 
-        $siapPanenCount = TablePlanting::query()
+        // Estimasi panen mengikuti Data Tanam: 30 hari setelah tanam ke meja.
+        $siapPanenCount = (int) BatchPlant::query()
             ->where('status', 'aktif')
-            ->get()
-            ->filter(fn (TablePlanting $planting) => $planting->stage === 'siap_panen')
-            ->count();
+            ->whereDate('tanggal_tanam', '<=', now()->subDays(30)->toDateString())
+            ->sum('jumlah_lubang');
 
-        $nextHarvest = TablePlanting::with('plantingTable')
+        $nextHarvest = BatchPlant::with('meja')
             ->where('status', 'aktif')
-            ->whereNotNull('tanggal_panen')
-            ->orderBy('tanggal_panen')
+            ->whereNotNull('tanggal_tanam')
+            ->orderBy('tanggal_tanam')
             ->first();
 
         $totalItems = InventoryItem::count();
         $lowStockCount = InventoryItem::lowStock()->count();
+
+        $nutrition = $this->nutritionOverview();
 
         $view = auth()->user()?->role === 'owner' ? 'dashboard' : 'dashboard-pekerja';
 
@@ -154,12 +163,49 @@ class AuthController extends Controller
             'weeklySales',
             'weeklyOrderTotal',
             'todayOrderCount',
-            'pendingBatches',
+            'pendingOrders',
             'siapPanenCount',
             'nextHarvest',
             'totalItems',
-            'lowStockCount'
+            'lowStockCount',
+            'nutrition'
         ));
+    }
+
+    /**
+     * Ringkasan nutrisi untuk beranda (stok A/B dan status sesi hari ini).
+     * Null bila migrasi modul nutrisi belum dijalankan.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function nutritionOverview(): ?array
+    {
+        if (! Schema::hasTable('tandoons') || ! Schema::hasTable('nutrition_usages')) {
+            return null;
+        }
+
+        $tandoons = Tandon::active()->orderBy('id')->get();
+
+        // Belum di-seed: jangan tampilkan kartu kosong di beranda.
+        if ($tandoons->isEmpty()) {
+            return null;
+        }
+
+        $service = app(NutritionUsageService::class);
+
+        $today = NutritionUsage::query()
+            ->confirmed()
+            ->whereDate('usage_date', now()->toDateString())
+            ->get()
+            ->keyBy(fn (NutritionUsage $usage) => $usage->tandon_id . ':' . $usage->session);
+
+        return [
+            'items' => $service->stockItems(),
+            'tandoons' => $tandoons,
+            'today' => $today,
+            'logged' => $today->count(),
+            'target' => $tandoons->count() * 2,
+        ];
     }
 
     public function logout(Request $request)
