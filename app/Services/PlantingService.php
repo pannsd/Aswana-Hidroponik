@@ -534,7 +534,7 @@ class PlantingService
                 'name' => 'Benih ' . $plant->nama,
                 'category' => 'benih',
                 'sku' => $sku,
-                'unit' => 'butir',
+                'unit' => 'gram',
                 'stock' => 0,
                 'min_stock' => 0,
                 'description' => 'Stok benih ' . $plant->nama . ' (dipotong otomatis saat semai).',

@@ -8,14 +8,6 @@
 @include('inventory._styles')
 
 <div class="inv">
-    <div class="inv-info">
-        <x-icon name="info" />
-        <div>
-            <b>Pencatatan Data Operasional</b>
-            <p>Sinkronisasi otomatis ke inventaris dan neraca perkebunan.</p>
-        </div>
-    </div>
-
     <form action="{{ route('inventory.store') }}" method="POST" class="form-card"
         onsubmit="return confirm('Simpan data pembelian barang ini? Stok barang akan ditambah otomatis.')">
         @csrf
@@ -39,7 +31,9 @@
             <select id="category" name="category" required>
                 <option value="" disabled {{ old('category') ? '' : 'selected' }}>Pilih Kategori</option>
                 @foreach ($categories as $key => $label)
-                    <option value="{{ $key }}" @selected(old('category') === $key)>{{ $label }}</option>
+                    <option value="{{ $key }}"
+                        data-unit="{{ \App\Models\InventoryItem::unitForCategory($key) }}"
+                        @selected(old('category') === $key)>{{ $label }}</option>
                 @endforeach
             </select>
             @error('category') <div class="err">{{ $message }}</div> @enderror
@@ -53,14 +47,9 @@
                 @error('quantity') <div class="err">{{ $message }}</div> @enderror
             </div>
             <div class="field">
-                <label for="unit">Satuan <span class="req">*</span></label>
-                <select id="unit" name="unit" required>
-                    <option value="" disabled {{ old('unit') ? '' : 'selected' }}>Satuan</option>
-                    @foreach ($units as $unit)
-                        <option value="{{ $unit }}" @selected(old('unit') === $unit)>{{ $unit }}</option>
-                    @endforeach
-                </select>
-                @error('unit') <div class="err">{{ $message }}</div> @enderror
+                <label for="unit">Satuan</label>
+                <input id="unit" type="text" name="unit" readonly
+                    value="{{ old('category') ? \App\Models\InventoryItem::unitForCategory(old('category')) : '' }}">
             </div>
         </div>
 
@@ -139,6 +128,20 @@
 
 @push('scripts')
 <script>
+    (function () {
+        var category = document.getElementById('category');
+        var unit = document.getElementById('unit');
+        if (!category || !unit) return;
+
+        var syncUnit = function () {
+            var option = category.options[category.selectedIndex];
+            unit.value = (option && option.dataset.unit) ? option.dataset.unit : '';
+        };
+
+        category.addEventListener('change', syncUnit);
+        syncUnit();
+    })();
+
     document.querySelectorAll('[data-counter]').forEach(function (label) {
         var field = document.getElementById(label.dataset.counter);
 

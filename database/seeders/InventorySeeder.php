@@ -11,16 +11,16 @@ class InventorySeeder extends Seeder
     public function run(): void
     {
         $items = [
-            ['name' => 'Nutrisi AB Mix 5 Liter', 'category' => 'nutrisi', 'sku' => 'NUT-001', 'unit' => 'liter', 'stock' => 3, 'min_stock' => 2, 'price' => 85000],
-            ['name' => 'Pupuk Organik', 'category' => 'nutrisi', 'sku' => 'NUT-002', 'unit' => 'gram', 'stock' => 500, 'min_stock' => 200, 'price' => 45000],
+            ['name' => 'Nutrisi AB Mix 5 Liter', 'category' => 'nutrisi', 'sku' => 'NUT-001', 'unit' => 'pack', 'stock' => 3, 'min_stock' => 2, 'price' => 85000],
+            ['name' => 'Pupuk Organik', 'category' => 'nutrisi', 'sku' => 'NUT-002', 'unit' => 'pack', 'stock' => 500, 'min_stock' => 200, 'price' => 45000],
             ['name' => 'Benih Kangkung', 'category' => 'benih', 'sku' => 'BEN-001', 'unit' => 'gram', 'stock' => 150, 'min_stock' => 50, 'price' => 25000],
             ['name' => 'Benih Selada', 'category' => 'benih', 'sku' => 'BEN-002', 'unit' => 'gram', 'stock' => 80, 'min_stock' => 40, 'price' => 30000],
-            ['name' => 'Rockwool', 'category' => 'media', 'sku' => 'MED-001', 'unit' => 'pack', 'stock' => 1, 'min_stock' => 2, 'price' => 35000],
+            ['name' => 'Rockwool', 'category' => 'media', 'sku' => 'MED-001', 'unit' => 'pcs', 'stock' => 1, 'min_stock' => 2, 'price' => 35000],
             ['name' => 'Net Pot', 'category' => 'media', 'sku' => 'MED-002', 'unit' => 'pcs', 'stock' => 20, 'min_stock' => 50, 'price' => 15000],
-            ['name' => 'pH Meter Digital', 'category' => 'alat', 'sku' => 'ALT-001', 'unit' => 'unit', 'stock' => 2, 'min_stock' => 1, 'price' => 175000],
-            ['name' => 'Pipa PVC', 'category' => 'instalasi', 'sku' => 'INS-001', 'unit' => 'batang', 'stock' => 3, 'min_stock' => 5, 'price' => 42000],
-            ['name' => 'Selang Irigasi', 'category' => 'instalasi', 'sku' => 'INS-002', 'unit' => 'meter', 'stock' => 5, 'min_stock' => 10, 'price' => 8000],
-            ['name' => 'Kain Flanel', 'category' => 'instalasi', 'sku' => 'INS-003', 'unit' => 'meter', 'stock' => 2, 'min_stock' => 5, 'price' => 6000],
+            ['name' => 'pH Meter Digital', 'category' => 'alat', 'sku' => 'ALT-001', 'unit' => 'pcs', 'stock' => 2, 'min_stock' => 1, 'price' => 175000],
+            ['name' => 'Pipa PVC', 'category' => 'instalasi', 'sku' => 'INS-001', 'unit' => 'pcs', 'stock' => 3, 'min_stock' => 5, 'price' => 42000],
+            ['name' => 'Selang Irigasi', 'category' => 'instalasi', 'sku' => 'INS-002', 'unit' => 'pcs', 'stock' => 5, 'min_stock' => 10, 'price' => 8000],
+            ['name' => 'Kain Flanel', 'category' => 'instalasi', 'sku' => 'INS-003', 'unit' => 'pcs', 'stock' => 2, 'min_stock' => 5, 'price' => 6000],
         ];
 
         $outgoing = [

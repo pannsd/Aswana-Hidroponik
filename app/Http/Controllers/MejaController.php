@@ -44,7 +44,7 @@ class MejaController extends Controller
             'kode_meja.unique' => 'Kode meja sudah digunakan.',
         ]);
 
-        PlantingTable::create([
+        $meja = PlantingTable::create([
             'kode_meja' => $validated['kode_meja'],
             'keterangan' => $validated['keterangan'] ?? null,
             'kapasitas_lubang' => 0,

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\InventoryItem;
 use App\Models\InventoryLog;
+use App\Models\Plant;
 use App\Models\TablePlanting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -45,10 +46,9 @@ class InventoryController extends Controller
         abort_unless(auth()->user()?->role === 'owner', 403, 'Hanya owner yang dapat menambah barang.');
 
         $categories = InventoryItem::CATEGORIES;
-        $units = InventoryItem::UNITS;
         $lastLog = InventoryLog::with('item')->latest()->first();
 
-        return view('inventory.create', compact('categories', 'units', 'lastLog'));
+        return view('inventory.create', compact('categories', 'lastLog'));
     }
 
     public function store(Request $request)
@@ -59,7 +59,6 @@ class InventoryController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'category' => ['required', Rule::in(array_keys(InventoryItem::CATEGORIES))],
             'quantity' => ['required', 'integer', 'min:1'],
-            'unit' => ['required', Rule::in(InventoryItem::UNITS)],
             'purchase_date' => ['required', 'date'],
             'price' => ['nullable', 'integer', 'min:0'],
             'note' => ['nullable', 'string', 'max:200'],
@@ -68,28 +67,33 @@ class InventoryController extends Controller
             'category.required' => 'Kategori barang wajib dipilih.',
             'quantity.required' => 'Jumlah masuk wajib diisi.',
             'quantity.min' => 'Jumlah masuk minimal 1.',
-            'unit.required' => 'Satuan wajib dipilih.',
-            'unit.in' => 'Satuan yang dipilih tidak valid.',
             'purchase_date.required' => 'Tanggal pembelian wajib diisi.',
             'purchase_date.date' => 'Tanggal pembelian tidak valid.',
         ]);
 
-        DB::transaction(function () use ($data) {
+        $unit = InventoryItem::unitForCategory($data['category']);
+
+        DB::transaction(function () use ($data, $unit) {
             $item = InventoryItem::query()
                 ->whereRaw('LOWER(name) = ?', [mb_strtolower($data['name'])])
                 ->first();
 
             if ($item) {
+                $isNutrientStock = in_array($item->sku, [
+                    \App\Services\NutritionUsageService::SKU_A,
+                    \App\Services\NutritionUsageService::SKU_B,
+                ], true);
+
                 $item->update([
                     'category' => $data['category'],
-                    'unit' => $data['unit'],
+                    'unit' => $isNutrientStock ? $item->unit : $unit,
                 ]);
             } else {
                 $item = InventoryItem::create([
                     'name' => $data['name'],
                     'category' => $data['category'],
                     'sku' => $this->makeSku($data['category']),
-                    'unit' => $data['unit'],
+                    'unit' => $unit,
                     'stock' => 0,
                     'min_stock' => 1,
                 ]);
@@ -106,6 +110,10 @@ class InventoryController extends Controller
                 'note' => ($data['note'] ?? null) ?: 'Pembelian barang',
                 'user_id' => auth()->id(),
             ]);
+
+            if ($data['category'] === 'benih') {
+                Plant::syncFromBenihItems();
+            }
         });
 
         return redirect()

@@ -19,7 +19,20 @@ class InventoryItem extends Model
 
     public const GROUP_NUTRISI_INSTALASI = ['nutrisi', 'media', 'alat', 'instalasi'];
 
-    public const UNITS = ['Pck', 'liter', 'ml', 'gram', 'kg', 'pcs', 'unit', 'batang', 'meter', 'pack'];
+    public const CATEGORY_UNITS = [
+        'nutrisi'   => 'pack',
+        'benih'     => 'gram',
+        'media'     => 'pcs',
+        'alat'      => 'pcs',
+        'instalasi' => 'pcs',
+    ];
+
+    public const UNITS = ['pack', 'gram', 'pcs'];
+
+    public static function unitForCategory(?string $category): string
+    {
+        return self::CATEGORY_UNITS[$category] ?? 'pcs';
+    }
 
     protected $fillable = [
         'name',

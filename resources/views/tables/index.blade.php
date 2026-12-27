@@ -195,21 +195,7 @@
                                 {{ number_format($activity->jumlah, 0, ',', '.') }}
                                 {{ $activity->tipe === 'semai' ? 'butir' : ($activity->tipe === 'pindah' ? 'tanaman' : 'lubang') }}
                             @endif
-                            @if ($activity->dari)
-                                · dari {{ $activity->dari }}
-                            @endif
-                            @if ($activity->ke)
-                                → {{ $activity->ke }}
-                            @endif
-                        </small>
-                        <small style="display: block">
-                            {{ $activity->created_at->translatedFormat('d M Y H:i') }} WIB
-                            @if ($activity->user)
-                                · {{ $activity->user->name }}
-                            @endif
-                            @if ($activity->keterangan)
-                                · {{ $activity->keterangan }}
-                            @endif
+                            · {{ $activity->created_at->translatedFormat('d M Y H:i') }}
                         </small>
                     </div>
                 </div>

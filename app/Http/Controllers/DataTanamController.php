@@ -32,6 +32,8 @@ class DataTanamController extends Controller
             ->orderBy('id')
             ->get();
 
+        Plant::syncFromBenihItems();
+
         $mejas = PlantingTable::orderBy('kode_meja')->get();
         $plants = Plant::with('benihItem')->orderBy('nama')->get();
         $recentActivities = PlantActivity::with(['user', 'batch'])

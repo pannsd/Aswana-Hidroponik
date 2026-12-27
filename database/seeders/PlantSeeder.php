@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 class PlantSeeder extends Seeder
 {
     /**
-     * Master tanaman + item benih di inventaris (satuan butir).
+     * Master tanaman + item benih di inventaris (satuan gram).
      */
     public function run(): void
     {
@@ -43,10 +43,10 @@ class PlantSeeder extends Seeder
                 [
                     'name' => 'Benih ' . $plant->nama,
                     'category' => 'benih',
-                    'unit' => 'butir',
+                    'unit' => 'gram',
                     'stock' => $data['stok_benih'],
                     'min_stock' => 100,
-                    'description' => 'Stok benih ' . $plant->nama . ' (1 butir = 1 benih; dipotong otomatis saat semai).',
+                    'description' => 'Stok benih ' . $plant->nama . ' (dipotong otomatis saat semai).',
                 ]
             );
 
