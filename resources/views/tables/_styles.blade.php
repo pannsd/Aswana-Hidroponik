@@ -84,6 +84,11 @@
     .sheet .field input, .sheet .field select, .sheet .field textarea { padding: 9px 11px; font-size: 11.5px; }
     .sheet .field .hint { margin-top: 4px; font-size: 9.5px; line-height: 1.4; }
     .sheet .form-grid { gap: 9px; }
+    .sheet .form-grid-batch { margin-bottom: 9px; }
+    .sheet .form-grid-batch > .field { margin-bottom: 0; }
+    @media (max-width: 430px) {
+        .sheet .form-grid-batch { grid-template-columns: 1fr; }
+    }
     .sheet .input-icon > svg { width: 14px; height: 14px; left: 11px; }
     .sheet .field .input-icon input, .sheet .field .input-icon select { padding-left: 32px; }
     .sheet-section { display: flex; align-items: center; margin: 11px 0 5px; }

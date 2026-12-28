@@ -315,7 +315,7 @@
     <form action="{{ route('batches.store') }}" method="POST" id="tambahbatch-form" class="js-stock-form"
         data-confirm="Simpan batch dan semai ini? Stok benih dipotong sesuai gram dipakai tiap entri (default 0,25 gram).">
         @csrf
-        <div class="form-grid">
+        <div class="form-grid form-grid-batch">
             <div class="field">
                 <label>Tanggal semai <span class="req">*</span></label>
                 <div class="input-icon">
@@ -403,7 +403,7 @@
             onsubmit="return confirm('Simpan perubahan batch ini? Usia semua tanaman dihitung ulang dari tanggal semai baru; tidak ada yang dipindah atau dipanen otomatis.')">
             @csrf
             @method('PATCH')
-            <div class="form-grid">
+            <div class="form-grid form-grid-batch">
                 <div class="field">
                     <label>Tanggal semai <span class="req">*</span></label>
                     <div class="input-icon">

@@ -47,7 +47,7 @@
                         <div class="chart-tip">
                             @if ($i === $highlight)
                                 <div class="box">
-                                    <small>{{ $weekDays[$i] }} (Panen)</small>
+                                    <small>{{ $weekDays[$i] }}</small>
                                     <b>{{ $value }} Ikat</b>
                                 </div>
                             @endif

@@ -271,22 +271,32 @@
     }
     .ord-prefix input { padding-left: 40px !important; }
 
-    .ord-datetime { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .ord-datetime .ord-input-icon { position: relative; }
+    .ord-datetime { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+    .ord-datetime > * { min-width: 0; }
+    .ord-datetime .ord-input-icon { position: relative; min-width: 0; }
     .ord-datetime .ord-input-icon > svg {
         position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
         width: 16px; height: 16px; color: #6b7280; pointer-events: none;
     }
     .ord-datetime .ord-input-icon input {
+        width: 100%; min-width: 0; max-width: 100%;
         padding: 10px 12px 10px 37px; font-size: 12px; background: #fafbf9;
     }
+    .ord-datetime input[type="date"],
+    .ord-datetime input[type="time"] {
+        display: block; text-align: left;
+        -webkit-appearance: none; appearance: none;
+    }
     .ord-datetime input[type="date"]::-webkit-calendar-picker-indicator { display: none; }
-    .ord-time { position: relative; }
-    .ord-time input { padding-right: 40px !important; }
+    .ord-time { position: relative; min-width: 0; }
+    .ord-time input { width: 100%; min-width: 0; max-width: 100%; padding-right: 40px !important; }
     .ord-time input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
     .ord-time .ord-wib {
         position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
         font-size: 10px; font-weight: 500; color: #9ca3af; pointer-events: none;
+    }
+    @media (max-width: 430px) {
+        .ord-datetime { grid-template-columns: 1fr; }
     }
 
     .ord-statusbox {
