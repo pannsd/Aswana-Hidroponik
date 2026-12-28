@@ -92,7 +92,7 @@
                     <div class="inv-stat">
                         <span>Stok</span>
                         <b style="{{ $item->is_low ? 'color: var(--amber)' : '' }}">
-                            {{ $item->stock }} {{ $item->unit }}
+                            {{ $item->stock_label }}
                         </b>
                     </div>
                     <div class="inv-stat">

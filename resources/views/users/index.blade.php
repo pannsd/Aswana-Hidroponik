@@ -4,16 +4,19 @@
 @section('page', 'Manajemen User')
 
 @section('content')
+    @php($isOwner = auth()->user()?->role === 'owner')
     <div class="section-head">
         <div>
             <div class="section-title">Manajemen Pengguna</div>
             <div class="section-sub">Kelola akun owner dan pekerja yang masuk ke aplikasi.</div>
         </div>
         <div class="spacer"></div>
-        <a href="{{ route('users.create') }}" class="btn sm">
-            <x-icon name="plus" />
-            Tambah
-        </a>
+        @if ($isOwner)
+            <a href="{{ route('users.create') }}" class="btn sm">
+                <x-icon name="plus" />
+                Tambah
+            </a>
+        @endif
     </div>
 
     @if (session('temporary_password'))
@@ -24,12 +27,12 @@
                     <x-icon name="key" />
                 </span>
                 <div>
-                    <b>Password sementara {{ $temporary['name'] }}</b>
+                    <b>Password baru {{ $temporary['name'] }}</b>
                     <small>Catat sekarang, password hanya ditampilkan sekali.</small>
                 </div>
             </div>
             <code>{{ $temporary['password'] }}</code>
-            <small>Minta pengguna mengganti password lewat "Lupa kata sandi?" di halaman masuk.</small>
+            <small>Serahkan password ini ke pengguna untuk masuk. Pengguna bisa menggantinya sendiri lewat Edit akun.</small>
         </div>
     @endif
 
@@ -100,9 +103,11 @@
                     {{ $user->is_active ? 'Aktif' : 'Nonaktif' }}
                 </span>
                 <div class="user-actions">
-                    <a href="{{ route('users.edit', $user) }}" class="pill line">Edit</a>
+                    @if ($isOwner || $isSelf)
+                        <a href="{{ route('users.edit', $user) }}" class="pill line">Edit</a>
+                    @endif
 
-                    @unless ($isSelf)
+                    @if (($isOwner && ! $isSelf) || (! $isOwner && $isSelf))
                         <form action="{{ route('users.reset-password', $user) }}" method="POST"
                             onsubmit="return confirm('Reset password {{ $user->name }}? Password lama tidak akan berlaku lagi.')">
                             @csrf
@@ -110,7 +115,9 @@
                                 Reset
                             </button>
                         </form>
+                    @endif
 
+                    @if ($isOwner && ! $isSelf)
                         <form action="{{ route('users.status', $user) }}" method="POST"
                             onsubmit="return confirm('{{ $user->is_active
                                 ? 'Nonaktifkan ' . $user->name . '? Akun tidak akan bisa masuk sampai diaktifkan kembali.'
@@ -124,7 +131,7 @@
                                 {{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
                             </button>
                         </form>
-                    @endunless
+                    @endif
                 </div>
             </div>
         @empty

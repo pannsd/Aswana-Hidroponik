@@ -35,7 +35,7 @@
     <div class="inv-stock-info">
         <div>
             <span>Stok Saat Ini</span>
-            <b>{{ $item->stock }} {{ $item->unit }}</b>
+            <b>{{ $item->stock_label }}</b>
         </div>
         <div>
             <span>Min. Stok</span>

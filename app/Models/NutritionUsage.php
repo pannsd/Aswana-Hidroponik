@@ -91,9 +91,6 @@ class NutritionUsage extends Model
         return $this->dose_a + $this->dose_b;
     }
 
-    /**
-     * Ringkasan singkat untuk riwayat stok, mis. "200 ml A + 200 ml B".
-     */
     public function getDoseSummaryAttribute(): string
     {
         $parts = [];

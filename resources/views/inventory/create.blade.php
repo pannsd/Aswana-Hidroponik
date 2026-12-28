@@ -113,7 +113,7 @@
             <div class="txt">
                 <b>{{ $lastLog->item?->name ?? 'Barang dihapus' }}</b>
                 <small>
-                    {{ $lastLog->quantity }} {{ $lastLog->item?->unit ?? '' }}
+                    {{ \App\Models\InventoryItem::formatStock($lastLog->quantity) }} {{ $lastLog->item?->unit ?? '' }}
                     &bull;
                     {{ $lastLog->created_at->copy()->timezone('Asia/Jakarta')->format('H:i') }} WIB
                 </small>

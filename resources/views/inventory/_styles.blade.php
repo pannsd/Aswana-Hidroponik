@@ -3,7 +3,6 @@
     .inv.inv-list { padding-bottom: 52px; }
     .inv .spacer { flex: 1; }
 
-    /* pencarian + filter */
     .inv-search { display: flex; gap: 8px; margin-bottom: 10px; }
     .inv-search-box { position: relative; flex: 1; }
     .inv-search-box > svg {
@@ -37,7 +36,6 @@
         letter-spacing: -0.2px;
     }
 
-    /* kartu item */
     .inv-card {
         margin-bottom: 12px; padding: 14px; background: #fff;
         border: 1px solid var(--line); border-radius: 16px;
@@ -65,14 +63,12 @@
     .cat-alat { background: #f0ebff; color: #7a5af8; }
     .cat-instalasi { background: #fbecea; color: #c94f45; }
 
-    /* pager */
     .inv-pager {
         display: flex; justify-content: space-between; align-items: center;
         gap: 8px; margin-top: 12px;
     }
     .inv-pager span { font-size: 10.5px; color: var(--muted); }
 
-    /* detail */
     .inv-hero {
         padding: 16px; margin-bottom: 12px; border-radius: 18px;
         background: linear-gradient(135deg, var(--green900), var(--green700));
@@ -106,7 +102,6 @@
     .inv-log-qty.in { color: var(--green600); }
     .inv-log-qty.out { color: var(--amber); }
 
-    /* edit stok */
     .inv-edit-head {
         padding: 14px 16px; margin-bottom: 12px; background: #fff;
         border: 1px solid var(--line); border-radius: 14px;
@@ -137,7 +132,6 @@
     }
     .inv-prefix input { padding-left: 38px; }
 
-    /* info & integrasi */
     .inv-info {
         display: flex; gap: 9px; align-items: flex-start; padding: 13px;
         margin-bottom: 12px; background: var(--green50);
@@ -159,7 +153,6 @@
     .inv-integration b { display: block; font-size: 11.5px; font-weight: 800; }
     .inv-integration p { margin: 1px 0 0; font-size: 9.5px; line-height: 1.5; color: var(--muted); }
 
-    /* terakhir disimpan */
     .inv-last-head {
         display: flex; align-items: center; justify-content: space-between;
         gap: 8px; margin: 16px 2px 7px;
@@ -181,7 +174,6 @@
     .inv-last-card small { display: block; font-size: 9.5px; color: var(--muted); }
     .inv-last-empty { text-align: center; font-size: 10px; color: var(--muted); }
 
-    /* laporan mingguan (Figma 641-124) */
     .inv-report { margin: -8px 6px 0; }
     .rpt-head {
         display: flex; align-items: flex-start; gap: 12px;

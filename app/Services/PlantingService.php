@@ -14,28 +14,13 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Satu-satunya tempat stok benih & data tanam boleh berubah.
- *
- * Aturan:
- * - Stok benih dipotong saat SEMAI dicatat (bukan saat tanam ke meja).
- * - Stok kurang -> tolak, stok tidak berubah.
- * - Benih gagal semai tidak mengembalikan stok.
- * - Edit jumlah semai / hapus semai yang belum ditanam -> koreksi selisih + log.
- * - Pindah 750 -> 1.250, panen, dan hapus tanaman tidak menyentuh stok.
- */
 class PlantingService
 {
-    /* ------------------------------------------------------------------ batch */
-
     public function defaultBatchName(): string
     {
         return PlantBatch::nextDefaultName();
     }
 
-    /**
-     * @param  array{tanggal_semai: string, nama?: ?string, catatan?: ?string, items: array<int, array{plant_id: int, jumlah_butir: int, tempat_semai?: ?string}>}  $data
-     */
     public function createBatch(array $data, ?User $user = null): PlantBatch
     {
         return DB::transaction(function () use ($data, $user) {
@@ -75,10 +60,6 @@ class PlantingService
         return $batch->refresh();
     }
 
-    /**
-     * Hapus batch beserta seluruh isinya. Stok benih hanya dikembalikan untuk
-     * bibit yang belum pernah ditanam ke meja (ditanam = 0).
-     */
     public function deleteBatch(PlantBatch $batch, ?User $user = null): void
     {
         DB::transaction(function () use ($batch, $user) {
@@ -86,12 +67,7 @@ class PlantingService
 
             foreach ($entries as $entry) {
                 if ((int) $entry->jumlah_ditanam === 0) {
-                    $this->restoreSeedStock(
-                        $entry,
-                        (int) $entry->jumlah_butir,
-                        'Pembatalan semai (hapus batch)',
-                        $user
-                    );
+                    $this->restoreSeedStock($entry, $this->entryGram($entry), 'Pembatalan semai (hapus batch)', $user);
                 }
             }
 
@@ -99,28 +75,31 @@ class PlantingService
         });
     }
 
-    /* ------------------------------------------------------------------ semai */
-
-    /**
-     * @param  array{plant_id: int, jumlah_butir: int, tempat_semai?: ?string}  $data
-     */
     public function addSemai(PlantBatch $batch, array $data, ?User $user = null): SemaiEntry
     {
         return DB::transaction(function () use ($batch, $data, $user) {
             $plant = Plant::findOrFail($data['plant_id']);
             $butir = max(1, (int) $data['jumlah_butir']);
 
-            $item = $this->lockBenihItem($plant);
-            $this->assertStock($item, $butir, $plant->nama);
+            $gram = $this->normalizeGram($data['gram_dipakai'] ?? null);
 
-            $item->forceFill(['stock' => (int) $item->stock - $butir])->save();
+            $item = $this->lockBenihItem($plant);
+            $this->assertStock($item, $gram, $plant->nama);
+
+            $item->forceFill(['stock' => round((float) $item->stock - $gram, 2)])->save();
 
             $log = $this->logStock(
                 $item,
-                $butir,
+                $gram,
                 'out',
                 $batch->tanggal_semai?->toDateString() ?? now()->toDateString(),
-                sprintf('Semai %s %d butir (%s)', $plant->nama, $butir, $batch->nama),
+                sprintf(
+                    'Semai %s %d butir - %s gram (%s)',
+                    $plant->nama,
+                    $butir,
+                    InventoryItem::formatStock($gram),
+                    $batch->nama
+                ),
                 sprintf('Semai %s · %s', $plant->nama, $batch->nama),
                 $user
             );
@@ -130,22 +109,28 @@ class PlantingService
                 'plant_id' => $plant->id,
                 'nama_tanaman' => $plant->nama,
                 'jumlah_butir' => $butir,
+                'gram_dipakai' => $gram,
                 'jumlah_ditanam' => 0,
                 'jumlah_gagal' => 0,
                 'tempat_semai' => $this->nullableString($data['tempat_semai'] ?? null),
                 'inventory_log_id' => $log->id,
             ]);
 
-            $this->logActivity($batch, $plant->nama, 'semai', $butir, null, $entry->tempat_semai, 'Benih disemai; stok benih berkurang.', $user);
+            $this->logActivity(
+                $batch,
+                $plant->nama,
+                'semai',
+                $butir,
+                null,
+                $entry->tempat_semai,
+                sprintf('Benih disemai; stok benih berkurang %s gram.', InventoryItem::formatStock($gram)),
+                $user
+            );
 
             return $entry->refresh();
         });
     }
 
-    /**
-     * Koreksi jumlah butir / tempat semai. Selisih jumlah butir menyesuaikan
-     * stok benih (kurang -> potong lagi, lebih -> kembalikan).
-     */
     public function updateSemai(SemaiEntry $entry, array $data, ?User $user = null): SemaiEntry
     {
         return DB::transaction(function () use ($entry, $data, $user) {
@@ -160,42 +145,63 @@ class PlantingService
                 ]);
             }
 
-            $delta = $newButir - (int) $entry->jumlah_butir;
+            $oldGram = $this->entryGram($entry);
+            $newGram = array_key_exists('gram_dipakai', $data)
+                && $data['gram_dipakai'] !== null
+                && $data['gram_dipakai'] !== ''
+                    ? $this->normalizeGram($data['gram_dipakai'])
+                    : $oldGram;
+            $deltaGram = round($newGram - $oldGram, 2);
 
-            if ($delta !== 0 && $entry->plant) {
-                if ($delta > 0) {
+            if (abs($deltaGram) > 0.00001 && $entry->plant) {
+                if ($deltaGram > 0) {
                     $item = $this->lockBenihItem($entry->plant);
-                    $this->assertStock($item, $delta, $entry->nama_tanaman);
-
-                    $item->forceFill(['stock' => (int) $item->stock - $delta])->save();
+                    $this->assertStock($item, $deltaGram, $entry->nama_tanaman);
+                    $item->forceFill(['stock' => round((float) $item->stock - $deltaGram, 2)])->save();
                     $this->logStock(
                         $item,
-                        $delta,
+                        $deltaGram,
                         'out',
                         $entry->batch?->tanggal_semai?->toDateString() ?? now()->toDateString(),
-                        sprintf('Koreksi semai %s +%d butir (%s)', $entry->nama_tanaman, $delta, $entry->batch?->nama),
+                        sprintf(
+                            'Koreksi semai %s +%s gram (%s)',
+                            $entry->nama_tanaman,
+                            InventoryItem::formatStock($deltaGram),
+                            $entry->batch?->nama
+                        ),
                         sprintf('Koreksi semai %s · %s', $entry->nama_tanaman, $entry->batch?->nama),
                         $user
                     );
                 } else {
-                    $this->restoreSeedStock($entry, abs($delta), 'Koreksi semai', $user);
+                    $this->restoreSeedStock($entry, abs($deltaGram), 'Koreksi semai', $user);
                 }
             }
 
+            $delta = $newButir - (int) $entry->jumlah_butir;
+
             $entry->update([
                 'jumlah_butir' => $newButir,
+                'gram_dipakai' => $newGram,
                 'tempat_semai' => $this->nullableString($data['tempat_semai'] ?? $entry->tempat_semai),
             ]);
 
-            if ($delta !== 0) {
+            if ($delta !== 0 || abs($deltaGram) > 0.00001) {
+                $pesan = abs($deltaGram) > 0.00001
+                    ? sprintf(
+                        'Koreksi semai menjadi %d butir / %s gram; stok benih disesuaikan.',
+                        $newButir,
+                        InventoryItem::formatStock($newGram)
+                    )
+                    : sprintf('Koreksi jumlah semai menjadi %d butir; stok benih tetap.', $newButir);
+
                 $this->logActivity(
                     $entry->batch,
                     $entry->nama_tanaman,
                     'edit',
-                    abs($delta),
+                    abs($delta) > 0 ? abs($delta) : (int) $newButir,
                     null,
                     null,
-                    sprintf('Koreksi jumlah semai menjadi %d butir.', $newButir),
+                    $pesan,
                     $user
                 );
             }
@@ -204,10 +210,6 @@ class PlantingService
         });
     }
 
-    /**
-     * Hapus entri semai. Hanya boleh jika belum ada yang ditanam ke meja;
-     * stok benih dikembalikan penuh + log.
-     */
     public function deleteSemai(SemaiEntry $entry, ?User $user = null): void
     {
         DB::transaction(function () use ($entry, $user) {
@@ -219,7 +221,8 @@ class PlantingService
                 ]);
             }
 
-            $this->restoreSeedStock($entry, (int) $entry->jumlah_butir, 'Pembatalan semai', $user);
+            $gram = $this->entryGram($entry);
+            $this->restoreSeedStock($entry, $gram, 'Pembatalan semai', $user);
 
             $this->logActivity(
                 $entry->batch,
@@ -228,7 +231,7 @@ class PlantingService
                 (int) $entry->jumlah_butir,
                 'Semai',
                 null,
-                'Entri semai dihapus; stok benih dikembalikan.',
+                sprintf('Entri semai dihapus (salah input); stok benih dikembalikan %s gram.', InventoryItem::formatStock($gram)),
                 $user
             );
 
@@ -236,12 +239,6 @@ class PlantingService
         });
     }
 
-    /**
-     * Tanam bibit dari semai ke meja (750 PPM / langsung 1.250 PPM untuk Mint).
-     * Tidak memotong stok benih lagi. Selisih yang gagal dicatat saat selesai.
-     *
-     * @param  array{planting_table_id: int, baris_dari: int, baris_sampai: int, jumlah_hidup: int, selesai?: bool, tanggal_tanam?: ?string}  $data
-     */
     public function plantSemai(SemaiEntry $entry, array $data, ?User $user = null): ?BatchPlant
     {
         return DB::transaction(function () use ($entry, $data, $user) {
@@ -255,6 +252,19 @@ class PlantingService
             }
 
             $meja = PlantingTable::findOrFail($data['planting_table_id']);
+            $jalur = $entry->plant?->jalur ?? 'pindah';
+            $zona = $jalur === 'langsung_1250'
+                ? BatchPlant::ZONA_PEMBESARAN
+                : BatchPlant::ZONA_AWAL;
+
+            if ($meja->zona !== $zona) {
+                throw ValidationException::withMessages([
+                    'planting_table_id' => $zona === BatchPlant::ZONA_PEMBESARAN
+                        ? "{$meja->label} adalah {$meja->zona_nama} ({$meja->zona_label}). {$entry->nama_tanaman} harus ditanam di meja 1.250 PPM."
+                        : "{$meja->label} adalah {$meja->zona_nama} ({$meja->zona_label}). {$entry->nama_tanaman} harus ditanam di meja 750 PPM.",
+                ]);
+            }
+
             [$dari, $sampai] = $this->normalizeBaris($data['baris_dari'] ?? null, $data['baris_sampai'] ?? null, 'baris_dari');
 
             $hidup = max(0, (int) ($data['jumlah_hidup'] ?? 0));
@@ -270,6 +280,11 @@ class PlantingService
                 throw ValidationException::withMessages([
                     'jumlah_hidup' => 'Isi jumlah hidup minimal 1, atau tandai sisa sebagai gagal semai.',
                 ]);
+            }
+
+            if ($hidup > 0) {
+                $this->assertBarisTersedia($meja, $dari, $sampai);
+                $this->assertKapasitasBaris($dari, $sampai, $hidup, 'jumlah_hidup');
             }
 
             $gagal = $selesai ? ($sisa - $hidup) : 0;
@@ -295,9 +310,6 @@ class PlantingService
             if ($hidup <= 0) {
                 return null;
             }
-
-            $jalur = $entry->plant?->jalur ?? 'pindah';
-            $zona = $jalur === 'langsung_1250' ? BatchPlant::ZONA_PEMBESARAN : BatchPlant::ZONA_AWAL;
 
             $plant = BatchPlant::create([
                 'plant_batch_id' => $entry->plant_batch_id,
@@ -330,14 +342,19 @@ class PlantingService
         });
     }
 
-    /* ------------------------------------------------------------------ tanaman di meja */
-
     public function updatePlant(BatchPlant $plant, array $data, ?User $user = null): BatchPlant
     {
         return DB::transaction(function () use ($plant, $data, $user) {
             $plant->refresh()->loadMissing(['meja', 'plant', 'batch']);
 
             $meja = PlantingTable::findOrFail($data['planting_table_id'] ?? $plant->planting_table_id);
+
+            if ($meja->zona !== $plant->zona) {
+                throw ValidationException::withMessages([
+                    'planting_table_id' => "{$plant->nama_tanaman} berada di zona {$plant->zona_ppm} PPM. Pilih meja dengan zona yang sama.",
+                ]);
+            }
+
             [$dari, $sampai] = $this->normalizeBaris(
                 $data['baris_dari'] ?? $plant->baris_dari,
                 $data['baris_sampai'] ?? $plant->baris_sampai,
@@ -345,6 +362,13 @@ class PlantingService
             );
 
             $jumlah = max(1, (int) ($data['jumlah_lubang'] ?? $plant->jumlah_lubang));
+
+            if ($plant->isAktif()) {
+                $this->assertBarisTersedia($meja, $dari, $sampai, $plant->id);
+            }
+
+            $this->assertKapasitasBaris($dari, $sampai, $jumlah, 'jumlah_lubang');
+
             $lama = $plant->lokasi . ' (' . $plant->jumlah_lubang . ' lubang)';
 
             $plant->update([
@@ -391,12 +415,6 @@ class PlantingService
         });
     }
 
-    /**
-     * Pindah 750 -> 1.250 PPM. Boleh sebagian; sisa tetap di Meja Awal sebagai
-     * baris terpisah. Usia batch tidak direset dan stok tidak tersentuh.
-     *
-     * @param  array{planting_table_id: int, baris_dari: int, baris_sampai: int, jumlah: int}  $data
-     */
     public function moveToPembesaran(BatchPlant $plant, array $data, ?User $user = null): BatchPlant
     {
         return DB::transaction(function () use ($plant, $data, $user) {
@@ -421,6 +439,13 @@ class PlantingService
             }
 
             $meja = PlantingTable::findOrFail($data['planting_table_id']);
+
+            if ($meja->zona !== BatchPlant::ZONA_PEMBESARAN) {
+                throw ValidationException::withMessages([
+                    'planting_table_id' => "{$meja->label} adalah {$meja->zona_nama} ({$meja->zona_label}). Pilih meja tujuan dengan zona 1.250 PPM.",
+                ]);
+            }
+
             [$dari, $sampai] = $this->normalizeBaris($data['baris_dari'] ?? null, $data['baris_sampai'] ?? null, 'baris_dari');
 
             $jumlah = max(1, (int) ($data['jumlah'] ?? $plant->jumlah_lubang));
@@ -430,6 +455,9 @@ class PlantingService
                     'jumlah' => "Jumlah dipindah melebihi jumlah tanaman di baris asal ({$plant->jumlah_lubang} tanaman).",
                 ]);
             }
+
+            $this->assertBarisTersedia($meja, $dari, $sampai);
+            $this->assertKapasitasBaris($dari, $sampai, $jumlah, 'jumlah');
 
             $asal = $plant->lokasi;
             $asalLengkap = $asal . ' · 750 PPM';
@@ -446,7 +474,7 @@ class PlantingService
                 'plant_id' => $plant->plant_id,
                 'planting_table_id' => $meja->id,
                 'nama_tanaman' => $plant->nama_tanaman,
-                'zona' => BatchPlant::ZONA_PEMBESARAN,
+                'zona' => $meja->zona,
                 'baris_dari' => $dari,
                 'baris_sampai' => $sampai,
                 'jumlah_lubang' => $jumlah,
@@ -500,9 +528,6 @@ class PlantingService
         return $plant->refresh();
     }
 
-    /* ------------------------------------------------------------------ stok benih */
-
-    /** Ambil (atau buat) item inventaris benih untuk tanaman ini. */
     public function ensureBenihItem(Plant $plant): InventoryItem
     {
         if ($plant->benih_item_id) {
@@ -547,41 +572,71 @@ class PlantingService
         return $item;
     }
 
-    private function assertStock(InventoryItem $item, int $butir, string $namaTanaman): void
+    private function assertStock(InventoryItem $item, float $gram, string $namaTanaman): void
     {
-        if ((int) $item->stock < $butir) {
-            $pesan = (int) $item->stock <= 0
+        if (round((float) $item->stock, 2) < round($gram, 2)) {
+            $pesan = (float) $item->stock <= 0
                 ? sprintf('Stok benih %s habis. Tidak bisa menyimpan semai.', $namaTanaman)
                 : sprintf(
-                    'Stok benih %s tidak cukup. Sisa %s %s, dibutuhkan %s %s. Tidak bisa menyimpan semai.',
+                    'Stok benih %s tidak cukup. Sisa %s gram, dibutuhkan %s gram. Tidak bisa menyimpan semai.',
                     $namaTanaman,
-                    number_format((int) $item->stock, 0, ',', '.'),
-                    $item->unit,
-                    number_format($butir, 0, ',', '.'),
-                    $item->unit
+                    InventoryItem::formatStock($item->stock),
+                    InventoryItem::formatStock($gram)
                 );
 
             throw ValidationException::withMessages([
-                'jumlah_butir' => $pesan,
+                'gram_dipakai' => $pesan,
             ]);
         }
     }
 
-    private function restoreSeedStock(SemaiEntry $entry, int $butir, string $reason, ?User $user): void
+    private function entryGram(SemaiEntry $entry): float
     {
-        if ($butir <= 0 || ! $entry->plant) {
+        $gram = round((float) ($entry->gram_dipakai ?? 0), 2);
+
+        return $gram > 0 ? $gram : InventoryItem::GRAM_PER_SEMAI;
+    }
+
+    private function normalizeGram(mixed $value): float
+    {
+        if ($value === null || $value === '') {
+            return InventoryItem::GRAM_PER_SEMAI;
+        }
+
+        $gram = round((float) $value, 2);
+
+        if ($gram < 0.01 || $gram > 100000) {
+            throw ValidationException::withMessages([
+                'gram_dipakai' => 'Pemakaian benih harus antara 0,01 sampai 100.000 gram.',
+            ]);
+        }
+
+        return $gram;
+    }
+
+    private function restoreSeedStock(SemaiEntry $entry, float $gram, string $reason, ?User $user): void
+    {
+        if ($gram <= 0 || ! $entry->plant) {
             return;
         }
 
+        $gram = round($gram, 2);
         $item = $this->lockBenihItem($entry->plant);
-        $item->forceFill(['stock' => (int) $item->stock + $butir])->save();
+        $item->forceFill(['stock' => round((float) $item->stock + $gram, 2)])->save();
 
         $this->logStock(
             $item,
-            $butir,
+            $gram,
             'in',
             $entry->batch?->tanggal_semai?->toDateString() ?? now()->toDateString(),
-            sprintf('%s %s %d butir (%s)', $reason, $entry->nama_tanaman, $butir, $entry->batch?->nama),
+            sprintf(
+                '%s %s %d butir + %s gram (%s)',
+                $reason,
+                $entry->nama_tanaman,
+                (int) $entry->jumlah_butir,
+                InventoryItem::formatStock($gram),
+                $entry->batch?->nama
+            ),
             sprintf('Semai %s · %s', $entry->nama_tanaman, $entry->batch?->nama),
             $user
         );
@@ -589,7 +644,7 @@ class PlantingService
 
     private function logStock(
         InventoryItem $item,
-        int $qty,
+        float $qty,
         string $type,
         string $date,
         string $note,
@@ -607,7 +662,45 @@ class PlantingService
         ]);
     }
 
-    /* ------------------------------------------------------------------ util */
+    private function assertBarisTersedia(PlantingTable $meja, int $dari, int $sampai, ?int $ignorePlantId = null): void
+    {
+        $bentrok = BatchPlant::query()
+            ->where('planting_table_id', $meja->id)
+            ->where('status', 'aktif')
+            ->when($ignorePlantId, fn ($query) => $query->where('id', '!=', $ignorePlantId))
+            ->where('baris_dari', '<=', $sampai)
+            ->where('baris_sampai', '>=', $dari)
+            ->orderBy('baris_dari')
+            ->orderBy('id')
+            ->first();
+
+        if (! $bentrok) {
+            return;
+        }
+
+        $awal = max($dari, (int) $bentrok->baris_dari);
+        $akhir = min($sampai, (int) $bentrok->baris_sampai);
+        $label = $awal === $akhir ? "baris {$awal}" : "baris {$awal}–{$akhir}";
+
+        throw ValidationException::withMessages([
+            'baris_dari' => "{$meja->label} {$label} sudah terisi {$bentrok->nama_tanaman}. Pilih baris yang masih kosong.",
+        ]);
+    }
+
+    private function assertKapasitasBaris(int $dari, int $sampai, int $jumlah, string $errorKey): void
+    {
+        $kapasitas = BatchPlant::kapasitasBaris($dari, $sampai);
+
+        if ($jumlah <= $kapasitas) {
+            return;
+        }
+
+        $label = $dari === $sampai ? "baris {$dari}" : "baris {$dari}–{$sampai}";
+
+        throw ValidationException::withMessages([
+            $errorKey => "Kapasitas {$label} maksimal {$kapasitas} lubang (" . BatchPlant::LUBANG_PER_BARIS . ' lubang per baris).',
+        ]);
+    }
 
     private function normalizeBaris(mixed $dari, mixed $sampai, string $errorKey): array
     {

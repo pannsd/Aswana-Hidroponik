@@ -12,11 +12,6 @@ class UpdateNutritionUsageRequest extends FormRequest
         return $this->user() !== null;
     }
 
-    /**
-     * Tandon, tanggal, dan sesi tidak bisa diubah — hanya jumlah & catatan.
-     *
-     * @return array<string, mixed>
-     */
     public function rules(): array
     {
         return [
@@ -44,9 +39,6 @@ class UpdateNutritionUsageRequest extends FormRequest
         ];
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function messages(): array
     {
         return [

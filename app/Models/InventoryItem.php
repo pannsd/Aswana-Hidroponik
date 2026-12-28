@@ -29,6 +29,30 @@ class InventoryItem extends Model
 
     public const UNITS = ['pack', 'gram', 'pcs'];
 
+    public const SEMAI_PER_GRAM = 4;
+
+    public const GRAM_PER_SEMAI = 0.25;
+
+    protected function casts(): array
+    {
+        return [
+            'min_stock' => 'integer',
+        ];
+    }
+
+    public function getStockAttribute(mixed $value): int|float
+    {
+        if ($value === null || $value === '') {
+            return 0;
+        }
+
+        $number = round((float) $value, 2);
+
+        return abs($number - round($number)) < 0.00001
+            ? (int) round($number)
+            : $number;
+    }
+
     public static function unitForCategory(?string $category): string
     {
         return self::CATEGORY_UNITS[$category] ?? 'pcs';
@@ -113,17 +137,33 @@ class InventoryItem extends Model
 
     public function getIsLowAttribute(): bool
     {
-        return (int) $this->stock <= (int) $this->min_stock;
+        return (float) $this->stock <= (float) $this->min_stock;
     }
 
     public function getLevelAttribute(): float
     {
-        $target = (int) $this->min_stock * 3;
+        $target = (float) $this->min_stock * 3;
 
         if ($target <= 0) {
-            return (int) $this->stock > 0 ? 1.0 : 0.0;
+            return (float) $this->stock > 0 ? 1.0 : 0.0;
         }
 
-        return max(0.0, min(1.0, (int) $this->stock / $target));
+        return max(0.0, min(1.0, (float) $this->stock / $target));
+    }
+
+    public static function formatStock(mixed $value): string
+    {
+        $number = (float) $value;
+
+        if (abs($number - round($number)) < 0.00001) {
+            return number_format(round($number), 0, ',', '.');
+        }
+
+        return rtrim(rtrim(number_format($number, 2, ',', '.'), '0'), ',');
+    }
+
+    public function getStockLabelAttribute(): string
+    {
+        return self::formatStock($this->stock) . ' ' . $this->unit;
     }
 }

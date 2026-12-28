@@ -7,6 +7,7 @@ use App\Models\PlantingTable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class MejaController extends Controller
@@ -39,20 +40,23 @@ class MejaController extends Controller
         $validated = $request->validate([
             'kode_meja' => ['required', 'string', 'max:50', 'unique:planting_tables,kode_meja'],
             'keterangan' => ['nullable', 'string', 'max:100'],
+            'zona' => ['nullable', Rule::in([PlantingTable::ZONA_AWAL, PlantingTable::ZONA_PEMBESARAN])],
         ], [
             'kode_meja.required' => 'Kode meja wajib diisi.',
             'kode_meja.unique' => 'Kode meja sudah digunakan.',
+            'zona.in' => 'Zona PPM tidak valid.',
         ]);
 
         $meja = PlantingTable::create([
             'kode_meja' => $validated['kode_meja'],
             'keterangan' => $validated['keterangan'] ?? null,
-            'kapasitas_lubang' => 0,
+            'kapasitas_lubang' => BatchPlant::KAPASITAS_MEJA,
             'jumlah_baris' => BatchPlant::BARIS_MAKS,
+            'zona' => $validated['zona'] ?? PlantingTable::ZONA_AWAL,
         ]);
 
         return redirect()->route('meja.index')
-            ->with('success', "{$meja->label} ditambahkan (8 baris).");
+            ->with('success', "{$meja->label} ({$meja->zona_label}) ditambahkan (8 baris × 40 lubang).");
     }
 
     public function edit(PlantingTable $meja): View
@@ -74,18 +78,38 @@ class MejaController extends Controller
                 Rule::unique('planting_tables', 'kode_meja')->ignore($meja->id),
             ],
             'keterangan' => ['nullable', 'string', 'max:100'],
+            'zona' => ['nullable', Rule::in([PlantingTable::ZONA_AWAL, PlantingTable::ZONA_PEMBESARAN])],
         ], [
             'kode_meja.required' => 'Kode meja wajib diisi.',
             'kode_meja.unique' => 'Kode meja sudah digunakan.',
+            'zona.in' => 'Zona PPM tidak valid.',
         ]);
+
+        $zonaLama = $meja->zona;
+        $zonaBaru = $validated['zona'] ?? $zonaLama;
+
+        if ($zonaBaru !== $zonaLama) {
+            $aktif = $meja->batchPlants()->where('status', 'aktif')->count();
+
+            if ($aktif > 0) {
+                throw ValidationException::withMessages([
+                    'zona' => "{$meja->label} masih berisi {$aktif} tanaman aktif. Pindahkan atau panen dulu sebelum mengubah zona PPM.",
+                ]);
+            }
+        }
 
         $meja->update([
             'kode_meja' => $validated['kode_meja'],
             'keterangan' => $validated['keterangan'] ?? null,
+            'zona' => $zonaBaru,
         ]);
 
+        if ($zonaBaru !== $zonaLama) {
+            $meja->batchPlants()->update(['zona' => $zonaBaru]);
+        }
+
         return redirect()->route('meja.index')
-            ->with('success', "{$meja->label} diperbarui.");
+            ->with('success', "{$meja->label} ({$meja->zona_label}) diperbarui.");
     }
 
     public function destroy(PlantingTable $meja): RedirectResponse

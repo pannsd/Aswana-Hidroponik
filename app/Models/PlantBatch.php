@@ -37,7 +37,6 @@ class PlantBatch extends Model
         return $this->hasMany(PlantActivity::class);
     }
 
-    /** Nama default batch berikutnya: "Usia N" (lanjut dari nomor terbesar yang ada). */
     public static function nextDefaultName(): string
     {
         $highest = static::count();
@@ -60,7 +59,6 @@ class PlantBatch extends Model
         return max(0, (int) $this->tanggal_semai->copy()->startOfDay()->diffInDays(now()->startOfDay(), false));
     }
 
-    /** Sisa bibit yang masih berada di semai. */
     public function getSemaiAktifAttribute()
     {
         return $this->semaiEntries->filter(fn (SemaiEntry $entry) => $entry->sisa > 0)->values();
@@ -92,7 +90,6 @@ class PlantBatch extends Model
         });
     }
 
-    /** @return array{label: string, class: string} */
     public function getStatusAttribute(): array
     {
         $aktif = $this->tanaman_aktif;

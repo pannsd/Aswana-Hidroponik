@@ -1,11 +1,12 @@
 @php
-    /** @var \App\Models\BatchPlant $item */
+
     $jalur = $item->plant?->jalur ?? 'pindah';
     $bisaPindah = $item->butuh_pindah;
 @endphp
 
 <div class="plant-row tapable" role="button" tabindex="0"
     data-row-kind="plant"
+    data-id="{{ $item->id }}"
     data-nama="{{ $item->nama_tanaman }}"
     data-jumlah="{{ $item->jumlah_lubang }}"
     data-meja-id="{{ $item->planting_table_id }}"

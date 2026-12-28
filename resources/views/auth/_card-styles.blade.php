@@ -157,7 +157,6 @@
         .footer .bar { margin-bottom: 16px; }
         .footer .bar.end { margin: 18px auto 0; }
 
-        /* Pilihan nomor WhatsApp admin */
         .wa-modal {
             position: fixed;
             inset: 0;
@@ -180,6 +179,7 @@
         .wa-sheet h2 { font-family: 'Poppins', sans-serif; font-size: 17px; margin-bottom: 4px; }
         .wa-sheet > p { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
         .wa-list { display: grid; gap: 8px; }
+        .wa-list[hidden] { display: none; }
         .wa-item {
             display: flex;
             align-items: center;
@@ -206,6 +206,15 @@
         }
         .wa-item b { display: block; font-size: 13px; }
         .wa-item small { display: block; margin-top: 1px; font-size: 11px; color: var(--muted); }
+        .wa-note {
+            margin: 0;
+            padding: 10px 12px;
+            border: 1px dashed #dbe8dd;
+            border-radius: 12px;
+            font-size: 12px;
+            line-height: 1.45;
+            color: var(--muted);
+        }
         .wa-cancel {
             width: 100%;
             height: 42px;

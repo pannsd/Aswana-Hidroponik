@@ -99,5 +99,6 @@
     </div>
 
     @include('auth._pw-toggle-script')
+    @include('layouts._confirm')
 </body>
 </html>

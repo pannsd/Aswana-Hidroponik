@@ -50,10 +50,6 @@ class Plant extends Model
         };
     }
 
-    /**
-     * Pastikan setiap item inventaris kategori benih punya master tanaman
-     * agar muncul di pilihan semai Data Tanam.
-     */
     public static function syncFromBenihItems(): void
     {
         $items = InventoryItem::query()

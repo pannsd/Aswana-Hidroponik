@@ -9,9 +9,6 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureUserIsActive
 {
-    /**
-     * Keluarkan pengguna yang akunnya sudah dinonaktifkan oleh owner.
-     */
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();

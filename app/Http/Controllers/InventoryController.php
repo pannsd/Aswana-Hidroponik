@@ -125,7 +125,6 @@ class InventoryController extends Controller
     {
         $mode = $request->query('mode') === 'kurang' ? 'kurang' : 'tambah';
 
-        // Pekerja hanya boleh mencatat pemakaian (mengurangi stok).
         if ($request->user()?->role !== 'owner') {
             $mode = 'kurang';
         }
@@ -158,7 +157,6 @@ class InventoryController extends Controller
     {
         $mode = $request->input('mode') === 'kurang' ? 'kurang' : 'tambah';
 
-        // Pekerja hanya boleh mengurangi stok (pemakaian).
         if ($mode === 'tambah' && $request->user()?->role !== 'owner') {
             abort(403, 'Hanya owner yang dapat menambah stok.');
         }
@@ -183,9 +181,9 @@ class InventoryController extends Controller
 
         $quantity = (int) $data['quantity'];
 
-        if ($mode === 'kurang' && $quantity > (int) $inventory->stock) {
+        if ($mode === 'kurang' && $quantity > (float) $inventory->stock) {
             throw ValidationException::withMessages([
-                'quantity' => "Stok tidak mencukupi. Stok saat ini {$inventory->stock} {$inventory->unit}.",
+                'quantity' => 'Stok tidak mencukupi. Stok saat ini ' . $inventory->stock_label . '.',
             ]);
         }
 
@@ -194,8 +192,8 @@ class InventoryController extends Controller
 
             $item->update([
                 'stock' => $mode === 'kurang'
-                    ? max(0, (int) $item->stock - $quantity)
-                    : (int) $item->stock + $quantity,
+                    ? max(0, round((float) $item->stock - $quantity, 2))
+                    : round((float) $item->stock + $quantity, 2),
             ]);
 
             InventoryLog::create([
@@ -241,8 +239,6 @@ class InventoryController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        // Laporan dikelompokkan per barang agar tampil seperti desain
-        // "Daftar Barang Masuk/Keluar" (satu baris per jenis barang).
         $summary = $logs
             ->groupBy(fn (InventoryLog $log) => ($log->item?->name ?? 'Barang dihapus')
                 . '|' . ($log->item?->unit ?? ''))
@@ -252,7 +248,7 @@ class InventoryController extends Controller
                 return (object) [
                     'name' => $first->item?->name ?? 'Barang dihapus',
                     'unit' => $first->item?->unit ?? '',
-                    'quantity' => (int) $group->sum('quantity'),
+                    'quantity' => InventoryItem::formatStock($group->sum('quantity')),
                 ];
             })
             ->values();

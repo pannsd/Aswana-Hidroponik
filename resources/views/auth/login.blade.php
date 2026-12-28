@@ -19,20 +19,25 @@
             ->filter()
             ->values();
 
-        $adminContacts = collect(explode(',', (string) config('app.admin_whatsapp')))
-            ->map(fn ($number) => preg_replace('/\D+/', '', (string) $number))
-            ->filter()
-            ->values()
-            ->map(function ($number, $index) use ($adminNames) {
-                $name = $adminNames->get($index) ?: 'Admin ' . ($index + 1);
-                $display = str_starts_with($number, '62') ? '0' . substr($number, 2) : $number;
+        $buildContacts = function ($raw, $names, $fallbackPrefix) {
+            return collect(explode(',', (string) $raw))
+                ->map(fn ($number) => preg_replace('/\D+/', '', (string) $number))
+                ->filter()
+                ->values()
+                ->map(function ($number, $index) use ($names, $fallbackPrefix) {
+                    $name = $names->get($index) ?: $fallbackPrefix . ' ' . ($index + 1);
+                    $display = str_starts_with($number, '62') ? '0' . substr($number, 2) : $number;
 
-                return [
-                    'name' => $name,
-                    'display' => $display,
-                    'link' => 'https://wa.me/' . $number . '?text=' . rawurlencode('Halo ' . $name . ', saya lupa kata sandi akun Aswana Hidroponik. Mohon bantuannya.'),
-                ];
-            });
+                    return [
+                        'name' => $name,
+                        'display' => $display,
+                        'link' => 'https://wa.me/' . $number . '?text=' . rawurlencode('Halo ' . $name . ', saya lupa kata sandi akun Aswana Hidroponik. Mohon bantuannya.'),
+                    ];
+                });
+        };
+
+        $adminContacts = $buildContacts(config('app.admin_whatsapp'), $adminNames, 'Programmer');
+        $ownerContacts = $buildContacts(config('app.owner_whatsapp'), collect(['Owner']), 'Owner');
 
         $multipleContacts = $adminContacts->count() > 1;
         $waLink = $adminContacts->count() === 1 ? $adminContacts->first()['link'] : '#';
@@ -76,7 +81,7 @@
             <div class="group">
                 <div class="label-row">
                     <label for="password">Kata Sandi</label>
-                    <a href="{{ route('password.change') }}" class="forgot">Lupa kata sandi?</a>
+                    <a href="#" class="forgot" id="forgotTrigger">Lupa kata sandi?</a>
                 </div>
                 <div class="pw-wrap">
                     <input class="field" type="password" id="password" name="password"
@@ -96,10 +101,10 @@
                 Butuh bantuan akun?
                 <a href="{{ $waLink }}" class="forgot"
                     @if ($multipleContacts) id="waTrigger" @endif
-                    @if ($adminContacts->isNotEmpty()) target="_blank" rel="noopener" @else id="waMissing" @endif>Hubungi Admin</a>
+                    @if ($adminContacts->isNotEmpty()) target="_blank" rel="noopener" @else id="waMissing" @endif>Hubungi Programmer</a>
             </p>
             <p class="error" id="waMissingNote" hidden style="text-align:center">
-                Nomor WhatsApp admin belum diatur. Hubungi programmer untuk mengisinya.
+                Nomor WhatsApp programmer belum diatur.
             </p>
             <span class="bar end"></span>
         </div>
@@ -108,8 +113,8 @@
     @if ($multipleContacts)
         <div class="wa-modal" id="waModal" hidden>
             <div class="wa-sheet" role="dialog" aria-modal="true" aria-labelledby="waTitle">
-                <h2 id="waTitle">Hubungi Admin</h2>
-                <p>Pilih nomor WhatsApp admin yang ingin dihubungi.</p>
+                <h2 id="waTitle">Hubungi Programmer</h2>
+                <p>Pilih nomor WhatsApp programmer yang ingin dihubungi.</p>
                 <div class="wa-list">
                     @foreach ($adminContacts as $contact)
                         <a class="wa-item" href="{{ $contact['link'] }}" target="_blank" rel="noopener">
@@ -125,6 +130,48 @@
             </div>
         </div>
     @endif
+
+    <div class="wa-modal" id="forgotModal" hidden>
+        <div class="wa-sheet" role="dialog" aria-modal="true" aria-labelledby="forgotTitle">
+            <h2 id="forgotTitle">Hubungi</h2>
+            <p id="forgotDesc"></p>
+            <div class="wa-list" data-forgot-list="owner" hidden>
+                @forelse ($ownerContacts as $contact)
+                    <a class="wa-item" href="{{ $contact['link'] }}" target="_blank" rel="noopener">
+                        <span class="wa-ico">WA</span>
+                        <span>
+                            <b>{{ $contact['name'] }}</b>
+                            <small>{{ $contact['display'] }}</small>
+                        </span>
+                    </a>
+                @empty
+                    <p class="wa-note">Nomor WhatsApp owner belum diatur. Hubungi programmer untuk mengisinya.</p>
+                @endforelse
+            </div>
+            <div class="wa-list" data-forgot-list="programmer" hidden>
+                @forelse ($adminContacts as $contact)
+                    <a class="wa-item" href="{{ $contact['link'] }}" target="_blank" rel="noopener">
+                        <span class="wa-ico">WA</span>
+                        <span>
+                            <b>{{ $contact['name'] }}</b>
+                            <small>{{ $contact['display'] }}</small>
+                        </span>
+                    </a>
+                @empty
+                    <p class="wa-note">Nomor WhatsApp programmer belum diatur.</p>
+                @endforelse
+            </div>
+            <button type="button" class="wa-cancel" data-forgot-cancel>Batal</button>
+        </div>
+    </div>
+
+    <div class="wa-modal" id="roleModal" hidden>
+        <div class="wa-sheet" role="dialog" aria-modal="true" aria-labelledby="roleTitle">
+            <h2 id="roleTitle">Pilih Kategori</h2>
+            <p>Pilih Kategori dulu (Owner/Pekerja) sebelum menghubungi.</p>
+            <button type="button" class="wa-cancel" id="roleModalOk">Mengerti</button>
+        </div>
+    </div>
 
     <script>
         const waModal = document.getElementById('waModal');
@@ -160,6 +207,66 @@
             waMissing.addEventListener('click', (event) => {
                 event.preventDefault();
                 waMissingNote.hidden = false;
+            });
+        }
+
+        const forgotTrigger = document.getElementById('forgotTrigger');
+        const forgotModal = document.getElementById('forgotModal');
+        const roleModal = document.getElementById('roleModal');
+        const roleSelect = document.getElementById('role');
+
+        if (forgotTrigger && forgotModal && roleModal && roleSelect) {
+            const forgotTitle = document.getElementById('forgotTitle');
+            const forgotDesc = document.getElementById('forgotDesc');
+
+            forgotTrigger.addEventListener('click', (event) => {
+                event.preventDefault();
+                const role = roleSelect.value;
+
+                if (!role) {
+                    roleModal.hidden = false;
+                    return;
+                }
+
+                const isWorker = role === 'pekerja';
+                forgotTitle.textContent = isWorker ? 'Hubungi Owner' : 'Hubungi Programmer';
+                forgotDesc.textContent = isWorker
+                    ? 'Pilih nomor WhatsApp owner untuk meminta bantuan reset kata sandi.'
+                    : 'Pilih nomor WhatsApp programmer untuk meminta bantuan reset kata sandi.';
+
+                forgotModal.querySelectorAll('[data-forgot-list]').forEach((list) => {
+                    list.hidden = list.dataset.forgotList !== (isWorker ? 'owner' : 'programmer');
+                });
+
+                forgotModal.hidden = false;
+            });
+
+            document.getElementById('roleModalOk')?.addEventListener('click', () => {
+                roleModal.hidden = true;
+                roleSelect.focus();
+            });
+
+            forgotModal.querySelector('[data-forgot-cancel]')?.addEventListener('click', () => {
+                forgotModal.hidden = true;
+            });
+
+            roleModal.addEventListener('click', (event) => {
+                if (event.target === roleModal) {
+                    roleModal.hidden = true;
+                }
+            });
+
+            forgotModal.addEventListener('click', (event) => {
+                if (event.target === forgotModal) {
+                    forgotModal.hidden = true;
+                }
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    roleModal.hidden = true;
+                    forgotModal.hidden = true;
+                }
             });
         }
 

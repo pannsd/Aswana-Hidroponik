@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 
 class InventoryItemController extends Controller
 {
-
     public function index(Request $request)
     {
         $query = InventoryItem::query()->orderBy('name');

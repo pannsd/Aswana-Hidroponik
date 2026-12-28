@@ -29,11 +29,9 @@
         transition: opacity .2s ease, transform .2s ease;
     }
 
-    /* Default: mata tertutup tampil, mata terbuka tersembunyi */
     .pw-toggle .pw-eye-off { opacity: 1; transform: scale(1); }
     .pw-toggle .pw-eye { opacity: 0; transform: scale(.7); }
 
-    /* Garis silang "terbuka" saat password diperlihatkan */
     .pw-toggle .pw-slash {
         stroke-dasharray: 26;
         stroke-dashoffset: 0;

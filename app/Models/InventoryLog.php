@@ -23,6 +23,7 @@ class InventoryLog extends Model
     protected $casts = [
         'purchase_date' => 'date',
         'price' => 'integer',
+        'quantity' => 'float',
     ];
 
     public function item()

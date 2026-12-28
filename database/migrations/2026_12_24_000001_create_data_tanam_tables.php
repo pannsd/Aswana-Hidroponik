@@ -8,7 +8,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Master tanaman: menentukan jalur zona & item benih di inventaris.
         Schema::create('plants', function (Blueprint $table) {
             $table->id();
             $table->string('nama')->unique();
@@ -20,7 +19,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Batch / "Usia": satu kelompok semai mingguan.
         Schema::create('plant_batches', function (Blueprint $table) {
             $table->id();
             $table->string('nama');
@@ -30,7 +28,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Bibit yang disemai. Stok benih dipotong di sini (saat dicatat).
         Schema::create('semai_entries', function (Blueprint $table) {
             $table->id();
             $table->foreignId('plant_batch_id')
@@ -49,7 +46,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Tanaman yang sudah berada di meja (750 PPM awal / 1.250 PPM pembesaran).
         Schema::create('batch_plants', function (Blueprint $table) {
             $table->id();
             $table->foreignId('plant_batch_id')
@@ -77,7 +73,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Riwayat: tanam ke meja, pindah, panen, hapus, edit.
         Schema::create('plant_activities', function (Blueprint $table) {
             $table->id();
             $table->foreignId('plant_batch_id')
@@ -93,7 +88,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Meja fisik: 1 meja = 8 baris (baris 1–8). Kapasitas tidak dikunci.
         Schema::table('planting_tables', function (Blueprint $table) {
             $table->unsignedTinyInteger('jumlah_baris')->default(8)->after('keterangan');
         });

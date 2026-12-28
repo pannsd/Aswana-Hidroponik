@@ -1,7 +1,6 @@
 <style>
     .nut { padding-bottom: 28px; }
 
-    /* kartu stok A & B */
     .nut-stock { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .nut-stock-card {
         padding: 12px; background: #fff; border: 1px solid var(--line);
@@ -17,7 +16,6 @@
     .nut-stock-card small { display: block; margin-top: 1px; font-size: 9px; color: var(--muted); }
     .nut-stock-card .progress { margin-top: 7px; }
 
-    /* status sesi hari ini */
     .nut-tandon { margin-bottom: 10px; }
     .nut-tandon + .nut-tandon { border-top: 1px solid var(--line); }
     .nut-tandon-head {
@@ -42,7 +40,6 @@
     .nut-session small { display: block; font-size: 8.5px; font-weight: 600; color: var(--muted); }
     .nut-session.done small { color: var(--green700); }
 
-    /* filter & total */
     .nut-toolbar { display: flex; gap: 6px; margin: 14px 0 10px; overflow-x: auto; padding-bottom: 2px; }
     .nut-toolbar .chip { flex: 0 0 auto; }
     .nut-filter {
@@ -63,7 +60,6 @@
     .nut-total b { font-size: 13px; font-weight: 800; }
     .nut-total small { font-size: 9px; font-weight: 600; color: var(--muted); }
 
-    /* riwayat */
     .nut-group-title {
         margin: 14px 2px 8px; font-size: 9px; font-weight: 800;
         letter-spacing: .4px; text-transform: uppercase; color: var(--muted);
@@ -94,7 +90,6 @@
     .nut-log-actions form { flex: 1; display: flex; }
     .nut-log-actions .btn { width: 100%; }
 
-    /* form */
     .nut-seg { display: flex; gap: 6px; }
     .nut-seg label {
         flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px;
@@ -122,7 +117,6 @@
         font-size: 9.5px; line-height: 1.6; color: var(--muted);
     }
     .nut-today b { color: var(--ink); }
-    /* info & judul form (gaya sama dengan halaman inventaris) */
     .inv-form-title { margin: 2px 0 10px; font-size: 11.5px; font-weight: 800; }
     .inv-info {
         display: flex; gap: 9px; align-items: flex-start; padding: 13px;

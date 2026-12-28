@@ -81,19 +81,17 @@
         if (!form) return;
 
         form.addEventListener('submit', function (event) {
-            if (!window.confirm('Batalkan pesanan ini?')) {
-                event.preventDefault();
-                return;
-            }
+            event.preventDefault();
 
             const button = form.querySelector('button[type="submit"]');
-            if (!button || button.disabled) {
-                event.preventDefault();
-                return;
-            }
+            if (!button || button.disabled) return;
 
-            button.disabled = true;
-            button.textContent = 'Membatalkan...';
+            window.appConfirm('Batalkan pesanan ini?').then(function (ok) {
+                if (!ok) return;
+                button.disabled = true;
+                button.textContent = 'Membatalkan...';
+                HTMLFormElement.prototype.submit.call(form);
+            });
         });
     })();
 </script>

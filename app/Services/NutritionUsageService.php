@@ -11,14 +11,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Satu-satunya tempat stok Nutrisi A/B boleh berkurang karena pencatatan nutrisi.
- *
- * Aturan penting:
- * - Stok TIDAK pernah dipotong oleh jadwal/jam. Hanya saat petugas konfirmasi.
- * - Jumlah 200 ml hanya nilai awal di form, tidak pernah dipaksa di sini.
- * - Stok A dan B dicatat terpisah, walaupun pemakaiannya per tandon.
- */
 class NutritionUsageService
 {
     public const SKU_A = 'NTR-AB-A';
@@ -31,12 +23,6 @@ class NutritionUsageService
         'B' => 'Nutrisi AB Mix B',
     ];
 
-    /**
-     * Daftar item stok nutrisi (A & B). Item dibuat otomatis bila belum ada
-     * supaya pencatatan tidak gagal hanya karena master barang belum diisi.
-     *
-     * @return array{A: InventoryItem, B: InventoryItem}
-     */
     public function stockItems(): array
     {
         $items = InventoryItem::query()
@@ -50,9 +36,6 @@ class NutritionUsageService
         ];
     }
 
-    /**
-     * Konfirmasi pemakaian nutrisi: stok A dan B langsung berkurang.
-     */
     public function confirm(array $data, ?User $user = null): NutritionUsage
     {
         return DB::transaction(function () use ($data, $user) {
@@ -94,10 +77,6 @@ class NutritionUsageService
         });
     }
 
-    /**
-     * Koreksi jumlah pada catatan yang sudah dikonfirmasi.
-     * Stok hanya disesuaikan sebesar selisihnya, bukan dihitung ulang.
-     */
     public function revise(NutritionUsage $usage, array $data, ?User $user = null): NutritionUsage
     {
         if ($usage->is_void) {
@@ -139,10 +118,6 @@ class NutritionUsageService
         });
     }
 
-    /**
-     * Batalkan catatan: stok A dan B dikembalikan seperti sebelum dicatat.
-     * Data tidak dihapus supaya jejaknya tetap ada di riwayat.
-     */
     public function void(NutritionUsage $usage, ?User $user = null): NutritionUsage
     {
         if ($usage->is_void) {
@@ -167,11 +142,6 @@ class NutritionUsageService
         });
     }
 
-    /**
-     * Total pemakaian A & B pada rentang tanggal (hanya yang dikonfirmasi).
-     *
-     * @return array{a: int, b: int}
-     */
     public function totalsBetween(string $start, string $end, ?int $tandonId = null): array
     {
         $query = NutritionUsage::query()
@@ -188,14 +158,8 @@ class NutritionUsageService
         ];
     }
 
-    /* ------------------------------------------------------------------ */
-
-    /**
-     * @return array{A: InventoryItem, B: InventoryItem}
-     */
     private function lockStock(): array
     {
-        /** @var Collection<string, InventoryItem> $items */
         $items = InventoryItem::query()
             ->whereIn('sku', [self::SKU_A, self::SKU_B])
             ->orderBy('id')

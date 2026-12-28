@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->enum('type', ['awal', 'pembesaran'])->unique();
-            // Standar PPM hanya acuan, bukan batas pemakaian nutrisi.
+
             $table->unsignedSmallInteger('target_ppm');
             $table->boolean('is_active')->default(true);
             $table->timestamps();

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\BatchPlant;
 use App\Models\PlantingTable;
 use App\Models\TablePlanting;
 use Illuminate\Database\Seeder;
@@ -11,10 +12,10 @@ class PlantingSeeder extends Seeder
     public function run(): void
     {
         $tables = [
-            ['kode_meja' => 'MEJA-01', 'kapasitas_lubang' => 300, 'keterangan' => 'Rak hidroponik utama dekat pompa'],
-            ['kode_meja' => 'MEJA-02', 'kapasitas_lubang' => 300, 'keterangan' => 'Rak kedua area greenhouse'],
-            ['kode_meja' => 'MEJA-03', 'kapasitas_lubang' => 300, 'keterangan' => 'Rak kangkung dekat pintu masuk'],
-            ['kode_meja' => 'MEJA-04', 'kapasitas_lubang' => 340, 'keterangan' => 'Rak pakcoy area belakang'],
+            ['kode_meja' => 'MEJA-01', 'kapasitas_lubang' => BatchPlant::KAPASITAS_MEJA, 'keterangan' => 'Rak hidroponik utama dekat pompa', 'zona' => PlantingTable::ZONA_AWAL],
+            ['kode_meja' => 'MEJA-02', 'kapasitas_lubang' => BatchPlant::KAPASITAS_MEJA, 'keterangan' => 'Rak kedua area greenhouse', 'zona' => PlantingTable::ZONA_PEMBESARAN],
+            ['kode_meja' => 'MEJA-03', 'kapasitas_lubang' => BatchPlant::KAPASITAS_MEJA, 'keterangan' => 'Rak kangkung dekat pintu masuk', 'zona' => PlantingTable::ZONA_AWAL],
+            ['kode_meja' => 'MEJA-04', 'kapasitas_lubang' => BatchPlant::KAPASITAS_MEJA, 'keterangan' => 'Rak pakcoy area belakang', 'zona' => PlantingTable::ZONA_AWAL],
         ];
 
         foreach ($tables as $table) {

@@ -8,7 +8,7 @@
     <div class="row" style="margin-bottom: 12px">
         <div>
             <div class="section-title">Data Tanam</div>
-            <div class="section-sub">1 meja = 8 baris · Meja Awal 750 PPM · Meja Pembesaran 1.250 PPM</div>
+            <div class="section-sub">1 meja = 8 baris × 40 lubang · setiap meja punya satu zona PPM (750 atau 1.250 PPM)</div>
         </div>
         <div class="spacer"></div>
         <a href="{{ route('meja.create') }}" class="btn sm">
@@ -20,21 +20,18 @@
     @forelse ($mejas as $meja)
         @php
             $aktif = $meja->batchPlants->where('status', 'aktif');
-            $awal = $aktif->where('zona', 'awal');
-            $pembesaran = $aktif->where('zona', 'pembesaran');
         @endphp
         <div class="table-card">
             <div class="table-top">
                 <div style="min-width: 0; flex: 1">
                     <div class="table-code">{{ $meja->label }}</div>
                     <div class="table-desc">
-                        {{ $meja->jumlah_baris ?? 8 }} baris
+                        {{ $meja->jumlah_baris ?? 8 }} baris × {{ \App\Models\BatchPlant::LUBANG_PER_BARIS }} lubang · {{ $meja->zona_nama }}
                     </div>
                 </div>
-                <span class="pill {{ $awal->isNotEmpty() ? 'line' : 'green' }}">
-                    {{ $awal->sum('jumlah_lubang') }} lubang · 750
+                <span class="pill {{ $meja->zona === 'pembesaran' ? 'green' : 'line' }}">
+                    {{ $meja->zona_label }}
                 </span>
-                <span class="pill green">{{ $pembesaran->sum('jumlah_lubang') }} lubang · 1.250</span>
             </div>
 
             <div class="plant-box">
@@ -43,8 +40,8 @@
                         <x-icon name="grid" />
                     </span>
                     <div style="flex:1;min-width:0">
-                        <div class="plant-name">Isi 8 Baris</div>
-                        <div class="plant-qty">{{ $aktif->count() }} tanaman aktif di meja ini</div>
+                        <div class="plant-name">Isi {{ $meja->jumlah_baris ?? 8 }} Baris</div>
+                        <div class="plant-qty">{{ $aktif->count() }} tanaman aktif · 1 baris = {{ \App\Models\BatchPlant::LUBANG_PER_BARIS }} lubang · maks. 1 tanaman per baris</div>
                     </div>
                 </div>
                 @for ($baris = 1; $baris <= ($meja->jumlah_baris ?? 8); $baris++)
@@ -56,19 +53,21 @@
                             <div class="plant-name" style="font-size: 11px">Baris {{ $baris }}</div>
                             @forelse ($isi as $p)
                                 <div class="plant-qty">
-                                    {{ $p->nama_tanaman }} · {{ $p->zona_ppm }} PPM
+                                    {{ $p->nama_tanaman }}
                                     @if ($p->batch)
                                         · {{ $p->batch->nama }}
                                     @endif
                                 </div>
                             @empty
-                                <div class="plant-qty">Kosong — bisa diisi dari Data Tanam.</div>
+                                <div class="plant-qty">Kosong — {{ \App\Models\BatchPlant::LUBANG_PER_BARIS }} lubang, bisa diisi dari Data Tanam.</div>
                             @endforelse
                         </div>
                         @if ($isi->isNotEmpty())
-                            <span class="pill {{ $isi->contains('zona', 'pembesaran') ? 'green' : 'line' }}">
-                                {{ $isi->sum('jumlah_lubang') }} lubang
+                            <span class="pill {{ $meja->zona === 'pembesaran' ? 'green' : 'line' }}">
+                                {{ $isi->sum('jumlah_lubang') }}/{{ \App\Models\BatchPlant::LUBANG_PER_BARIS }} lubang
                             </span>
+                        @else
+                            <span class="pill line">0/{{ \App\Models\BatchPlant::LUBANG_PER_BARIS }} lubang</span>
                         @endif
                     </div>
                 @endfor
@@ -76,7 +75,7 @@
 
             <div class="table-actions">
                 <span class="muted">
-                    {{ $aktif->sum('jumlah_lubang') }} lubang terisi · kapasitas tidak dikunci
+                    {{ $aktif->sum('jumlah_lubang') }} / {{ $meja->kapasitas_total }} lubang terisi · kapasitas terkunci
                 </span>
                 <div class="spacer"></div>
                 <a href="{{ route('meja.edit', $meja) }}" class="pill line" style="text-decoration: none">Edit</a>
@@ -92,7 +91,7 @@
         <div class="empty">
             <span class="soft-icon"><x-icon name="grid" /></span>
             <h3>Belum ada meja</h3>
-            <p>Tambahkan meja fisik (Meja 01, Meja 02, dst). Setiap meja punya 8 baris.</p>
+            <p>Tambahkan meja fisik (Meja 01, Meja 02, dst). Setiap meja punya 8 baris × 40 lubang dan satu zona PPM (750 atau 1.250 PPM).</p>
             <a href="{{ route('meja.create') }}" class="btn sm">
                 <x-icon name="plus" />
                 Tambah Meja
@@ -103,14 +102,11 @@
     <div class="note" style="margin-top: 12px">
         <x-icon name="info" />
         <span>
-            Zona 750 / 1.250 PPM menempel pada tanaman (bukan pada meja). Atur penempatan &amp; pindah di
+            Zona PPM menempel pada meja: satu meja hanya <b>750 PPM</b> atau hanya <b>1.250 PPM</b>.
+            Pindah zona dilakukan dengan memindahkan tanaman ke meja 1.250 PPM lewat
             <a href="{{ route('tables.index') }}" style="color: var(--green700); font-weight: 700">Data Tanam</a>.
+            Setiap baris berkapasitas <b>40 lubang</b> dan hanya untuk <b>1 tanaman aktif</b>; baris yang sudah terisi terkunci
+            sampai tanaman dipindah, dipanen, atau dihapus.
         </span>
     </div>
-@endsection
-
-@section('fab')
-    <a href="{{ route('meja.create') }}" class="fab" aria-label="Tambah Meja">
-        <x-icon name="plus" />
-    </a>
 @endsection

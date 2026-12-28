@@ -12,9 +12,6 @@ class OrderController extends Controller
 {
     private const STATUS_PROGRESS = ['perlu_dipersiapkan', 'diproses'];
 
-    /**
-     * Daftar pesanan + mode laporan mingguan.
-     */
     public function index(Request $request)
     {
         $mode = $request->query('mode') === 'laporan' ? 'laporan' : 'daftar';
@@ -95,9 +92,6 @@ class OrderController extends Controller
         ]);
     }
 
-    /**
-     * Form input pesanan baru.
-     */
     public function create()
     {
         return view('orders.create', [
@@ -112,7 +106,6 @@ class OrderController extends Controller
 
     public function store(Request $request)
     {
-        // Terima input harga dengan pemisah ribuan (mis. 375.000).
         $request->merge([
             'total_harga' => (int) preg_replace('/[^\d]/', '', (string) $request->input('total_harga')),
         ]);
@@ -149,9 +142,6 @@ class OrderController extends Controller
             ->with('toast_action_label', 'Lihat Detail');
     }
 
-    /**
-     * Detail satu pesanan (Read).
-     */
     public function show(Order $order)
     {
         return view('orders.show', [
@@ -159,9 +149,6 @@ class OrderController extends Controller
         ]);
     }
 
-    /**
-     * Form edit pesanan (Update).
-     */
     public function edit(Order $order)
     {
         return view('orders.edit', [
@@ -170,12 +157,8 @@ class OrderController extends Controller
         ]);
     }
 
-    /**
-     * Perbarui data pesanan beserta item-itemnya (Update).
-     */
     public function update(Request $request, Order $order)
     {
-        // Samakan penanganan harga dengan store() (mis. 375.000).
         $request->merge([
             'total_harga' => (int) preg_replace('/[^\d]/', '', (string) $request->input('total_harga')),
         ]);
@@ -208,9 +191,6 @@ class OrderController extends Controller
             ->with('toast_detail', $this->orderCode($order->id).' • '.$order->nama_penerima);
     }
 
-    /**
-     * Batalkan pesanan (Delete secara bisnis, baris tetap tersimpan).
-     */
     public function destroy(Order $order)
     {
         $detail = $this->orderCode($order->id).' • '.$order->nama_penerima;

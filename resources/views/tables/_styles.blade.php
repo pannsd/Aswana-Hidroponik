@@ -1,5 +1,4 @@
 <style>
-    /* ---------- Data Tanam: kotak zona & baris tanaman ---------- */
     .zone-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
     .zone-tag {
         padding: 3px 7px; border-radius: 999px; font-size: 9px; font-weight: 800;
@@ -29,7 +28,6 @@
     .batch-meta-line { font-size: 9.5px; color: var(--muted); margin-top: 3px; }
     .batch-note { margin-top: 6px; font-size: 9.5px; color: var(--muted); font-style: italic; }
 
-    /* riwayat */
     .history-card { margin-top: 10px; padding: 4px 12px; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
     .history-row { display: flex; gap: 9px; padding: 10px 0; align-items: flex-start; }
     .history-row + .history-row { border-top: 1px solid var(--line); }
@@ -39,7 +37,6 @@
     .history-meta small { display: block; margin-top: 2px; font-size: 9.5px; color: var(--muted); line-height: 1.4; }
     .history-row .pill { flex: 0 0 auto; font-size: 9px; }
 
-    /* ---------- Bottom sheet ---------- */
     .scrim {
         position: absolute; inset: 0; z-index: 40; display: none;
         background: rgba(6, 26, 17, 0.48);
@@ -135,9 +132,11 @@
     .inline-add.open { display: block; }
     .inline-add .form-grid { gap: 8px; }
 
-    .semai-item-row { display: grid; grid-template-columns: 1.3fr .8fr 2fr auto; gap: 6px; align-items: start; margin-bottom: 8px; }
+    .semai-item-row { display: grid; grid-template-columns: 1.3fr .7fr 1fr 1.3fr auto; gap: 6px; align-items: end; margin-bottom: 8px; }
     #sheet-pindah .input-suffix input { padding-right: 78px; }
-    .semai-item-row .field { margin-bottom: 0; }
+    .semai-item-row .field { margin-bottom: 0; min-width: 0; }
+    .semai-item-row .field label { white-space: nowrap; }
+    .semai-item-row .field input, .semai-item-row .field select { height: 37px; padding: 0 8px; }
     .semai-stock-note {
         grid-column: 1 / -1; margin: -4px 0 2px; font-size: 9px; font-weight: 600;
         line-height: 1.35; color: var(--muted);
@@ -146,7 +145,7 @@
     .inline-add .semai-stock-note { margin: 0 0 8px; }
     #sheet-semai .semai-stock-note { margin: 0 0 8px; }
     .semai-item-row .remove-item {
-        display: grid; place-items: center; width: 34px; height: 37px; padding: 0; margin-top: 15px;
+        display: grid; place-items: center; width: 34px; height: 37px; padding: 0; margin-top: 0;
         border: 1px solid #f3d3cf; border-radius: 10px; background: var(--red-soft); color: var(--red);
         font-size: 14px; line-height: 1; cursor: pointer;
     }

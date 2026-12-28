@@ -50,14 +50,17 @@ class UserManagementTest extends TestCase
             ->assertSee('Pekerja Kebun');
     }
 
-    public function test_pekerja_cannot_open_user_management_page(): void
+    public function test_pekerja_can_open_user_management_page(): void
     {
         $worker = $this->worker();
+        $this->owner();
 
         $this->actingAs($worker)
             ->get(route('users.index'))
-            ->assertRedirect(route('dashboard'))
-            ->assertSessionHas('error');
+            ->assertOk()
+            ->assertSee('Manajemen Pengguna')
+            ->assertSee('Owner Aswana')
+            ->assertDontSee(route('users.create'), false);
     }
 
     public function test_registrasi_kembali_ke_login_dan_belum_masuk(): void
@@ -189,23 +192,127 @@ class UserManagementTest extends TestCase
         $this->assertTrue($owner->fresh()->is_active);
     }
 
-    public function test_pekerja_cannot_change_status_or_reset_password(): void
+    public function test_pekerja_tidak_bisa_mengelola_akun_lain(): void
     {
+        $owner = $this->owner();
         $worker = $this->worker();
         $other = $this->worker(['name' => 'Pekerja Lain']);
 
         $this->actingAs($worker)
-            ->from(route('dashboard'))
-            ->patch(route('users.status', $other), ['is_active' => 0])
-            ->assertRedirect(route('dashboard'));
+            ->get(route('users.index'))
+            ->assertOk()
+            ->assertDontSee(route('users.create'), false)
+            ->assertDontSee(route('users.edit', $other), false)
+            ->assertDontSee(route('users.edit', $owner), false)
+            ->assertSee(route('users.edit', $worker), false);
 
         $this->actingAs($worker)
-            ->from(route('dashboard'))
-            ->post(route('users.reset-password', $other))
-            ->assertRedirect(route('dashboard'));
+            ->get(route('users.create'))
+            ->assertRedirect(route('users.index'))
+            ->assertSessionHas('error');
+
+        $this->actingAs($worker)
+            ->post(route('users.store'), [
+                'name' => 'User Baru',
+                'role' => 'pekerja',
+                'password' => 'rahasia123',
+                'password_confirmation' => 'rahasia123',
+            ])
+            ->assertRedirect(route('users.index'))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseMissing('users', ['name' => 'User Baru']);
+
+        $this->actingAs($worker)
+            ->get(route('users.edit', $other))
+            ->assertRedirect(route('users.index'))
+            ->assertSessionHas('error');
+
+        $this->actingAs($worker)
+            ->put(route('users.update', $other), [
+                'name' => $other->name,
+                'role' => 'pekerja',
+                'password' => 'baru12345',
+                'password_confirmation' => 'baru12345',
+            ])
+            ->assertRedirect(route('users.index'))
+            ->assertSessionHas('error');
+
+        $this->assertTrue(Hash::check('password', $other->fresh()->password));
+
+        $this->actingAs($worker)
+            ->get(route('users.edit', $owner))
+            ->assertRedirect(route('users.index'))
+            ->assertSessionHas('error');
+
+        $this->actingAs($worker)
+            ->put(route('users.update', $owner), [
+                'name' => $owner->name,
+                'role' => 'owner',
+            ])
+            ->assertRedirect(route('users.index'))
+            ->assertSessionHas('error');
+
+        $this->actingAs($worker)
+            ->from(route('users.index'))
+            ->patch(route('users.status', $other), ['is_active' => 0])
+            ->assertRedirect(route('users.index'))
+            ->assertSessionHas('error');
 
         $this->assertTrue($other->fresh()->is_active);
+
+        $this->actingAs($worker)
+            ->from(route('users.index'))
+            ->post(route('users.reset-password', $other))
+            ->assertRedirect(route('users.index'))
+            ->assertSessionHas('error');
+
         $this->assertTrue(Hash::check('password', $other->fresh()->password));
+    }
+
+    public function test_pekerja_hanya_bisa_edit_dan_reset_akun_sendiri(): void
+    {
+        $worker = $this->worker();
+
+        $this->actingAs($worker)
+            ->get(route('users.edit', $worker))
+            ->assertOk()
+            ->assertSee('Peran tidak dapat diubah.');
+
+        $this->actingAs($worker)
+            ->from(route('users.edit', $worker))
+            ->put(route('users.update', $worker), [
+                'name' => $worker->name,
+                'role' => 'owner',
+            ])
+            ->assertRedirect(route('users.edit', $worker))
+            ->assertSessionHas('error');
+
+        $this->assertSame('pekerja', $worker->fresh()->role);
+
+        $this->actingAs($worker)
+            ->put(route('users.update', $worker), [
+                'name' => 'Pekerja Baru',
+                'role' => 'pekerja',
+                'password' => 'baru12345',
+                'password_confirmation' => 'baru12345',
+            ])
+            ->assertRedirect(route('users.index'))
+            ->assertSessionHas('success');
+
+        $this->assertSame('Pekerja Baru', $worker->fresh()->name);
+        $this->assertTrue(Hash::check('baru12345', $worker->fresh()->password));
+
+        $response = $this->actingAs($worker)
+            ->from(route('users.index'))
+            ->post(route('users.reset-password', $worker));
+
+        $response->assertRedirect(route('users.index'))
+            ->assertSessionHas('temporary_password');
+
+        $temporary = $response->getSession()->get('temporary_password');
+        $this->assertTrue(Hash::check($temporary['password'], $worker->fresh()->password));
+        $this->assertFalse($worker->fresh()->must_change_password);
     }
 
     public function test_inactive_user_cannot_login(): void
@@ -258,25 +365,15 @@ class UserManagementTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertTrue(Hash::check('password-baru-123', $worker->fresh()->password));
-        $this->assertTrue($worker->fresh()->must_change_password);
+        $this->assertFalse($worker->fresh()->must_change_password);
         $this->assertSame(0, $worker->tokens()->count());
 
         $this->post(route('logout'))->assertRedirect(route('login'));
 
         $this->post(route('login'), $this->loginPayload($worker))->assertSessionHasErrors('name');
         $this->post(route('login'), $this->loginPayload($worker, 'password-baru-123'))
-            ->assertSessionHasErrors('password');
-
-        $this->post(route('password.change.store'), [
-            'name' => $worker->name,
-            'role' => $worker->role,
-            'current_password' => 'password-baru-123',
-            'password' => 'password-final',
-            'password_confirmation' => 'password-final',
-        ])->assertRedirect(route('login'));
-
-        $this->post(route('login'), $this->loginPayload($worker, 'password-final'))
             ->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($worker);
     }
 
     public function test_owner_gets_generated_temporary_password_once(): void
@@ -295,22 +392,12 @@ class UserManagementTest extends TestCase
         $this->assertSame($worker->name, $temporary['name']);
         $this->assertNotEmpty($temporary['password']);
         $this->assertTrue(Hash::check($temporary['password'], $worker->fresh()->password));
-        $this->assertTrue($worker->fresh()->must_change_password);
+        $this->assertFalse($worker->fresh()->must_change_password);
 
         $this->post(route('logout'))->assertRedirect(route('login'));
 
         $this->post(route('login'), $this->loginPayload($worker, $temporary['password']))
-            ->assertSessionHasErrors('password');
-
-        $this->post(route('password.change.store'), [
-            'name' => $worker->name,
-            'role' => $worker->role,
-            'current_password' => $temporary['password'],
-            'password' => 'password-final',
-            'password_confirmation' => 'password-final',
-        ])->assertRedirect(route('login'));
-
-        $this->post(route('login'), $this->loginPayload($worker, 'password-final'))
             ->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($worker);
     }
 }

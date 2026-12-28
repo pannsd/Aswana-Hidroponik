@@ -10,10 +10,6 @@ class Tandon extends Model
 {
     use HasFactory;
 
-    /**
-     * Nama tabel diminta eksplisit karena bentuk jamak otomatis Laravel
-     * untuk "Tandon" adalah "tandons", sedangkan migrasi memakai "tandoons".
-     */
     protected $table = 'tandoons';
 
     public const TYPES = [
@@ -63,9 +59,6 @@ class Tandon extends Model
         return $query->where('is_active', true);
     }
 
-    /**
-     * Cek apakah jadwal pagi/sore tandon ini sudah dicatat pada tanggal tertentu.
-     */
     public function usageFor(string $date, string $session): ?NutritionUsage
     {
         return $this->usages()

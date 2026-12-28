@@ -74,7 +74,8 @@
                             data-row-kind="semai"
                             data-nama="{{ $entry->nama_tanaman }}"
                             data-butir="{{ $entry->jumlah_butir }}"
-                            data-stok="{{ (int) ($entry->plant?->benihItem?->stock ?? 0) }}"
+                            data-gram="{{ (float) ($entry->gram_dipakai ?? 0.25) }}"
+                            data-stok="{{ (float) ($entry->plant?->benihItem?->stock ?? 0) }}"
                             data-ditanam="{{ $entry->jumlah_ditanam }}"
                             data-gagal="{{ $entry->jumlah_gagal }}"
                             data-sisa="{{ $entry->sisa }}"
@@ -93,6 +94,7 @@
                                 <div class="plant-name">{{ $entry->nama_tanaman }}</div>
                                 <div class="plant-qty">
                                     {{ number_format($entry->jumlah_butir, 0, ',', '.') }} butir disemai
+                                    · {{ \App\Models\InventoryItem::formatStock($entry->gram_dipakai ?? 0.25) }} gram
                                     @if ($entry->tempat_semai)
                                         · {{ $entry->tempat_semai }}
                                     @endif
@@ -108,7 +110,6 @@
                 </div>
             @endif
 
-            {{-- 750 PPM --}}
             <div class="plant-box">
                 <div class="zone-head">
                     <span class="zone-tag zt-750">750 PPM</span>
@@ -126,7 +127,6 @@
                 @endforelse
             </div>
 
-            {{-- 1.250 PPM --}}
             <div class="plant-box">
                 <div class="zone-head">
                     <span class="zone-tag zt-1250">1.250 PPM</span>
@@ -156,7 +156,7 @@
                 <button type="button" class="pill line" style="border: 0; cursor: pointer"
                     data-open="sheet-editbatch-{{ $batch->id }}">Edit Batch</button>
                 <form action="{{ route('batches.destroy', $batch) }}" method="POST"
-                    onsubmit="return confirm('Hapus batch {{ $batch->nama }} beserta seluruh tanaman & semainya? Stok benih yang belum ditanam dikembalikan.')">
+                    onsubmit="return confirm('Hapus batch {{ $batch->nama }} beserta seluruh tanaman & semainya (salah input)? Stok benih semai yang belum ditanam dikembalikan sesuai gram yang tercatat.')">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="pill red" style="border: 0; cursor: pointer">Hapus Batch</button>

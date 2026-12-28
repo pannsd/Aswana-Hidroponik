@@ -5,6 +5,7 @@
 @section('back', route('users.index'))
 
 @section('content')
+    @php($canChangeRole = auth()->user()?->role === 'owner' && $user->id !== auth()->id())
     <div class="section-head">
         <div>
             <div class="section-title">{{ $user->name }}</div>
@@ -27,10 +28,16 @@
 
         <div class="field">
             <label for="role">Peran</label>
-            <select id="role" name="role">
-                <option value="pekerja" {{ old('role', $user->role) === 'pekerja' ? 'selected' : '' }}>Pekerja</option>
-                <option value="owner" {{ old('role', $user->role) === 'owner' ? 'selected' : '' }}>Owner</option>
-            </select>
+            @if ($canChangeRole)
+                <select id="role" name="role">
+                    <option value="pekerja" {{ old('role', $user->role) === 'pekerja' ? 'selected' : '' }}>Pekerja</option>
+                    <option value="owner" {{ old('role', $user->role) === 'owner' ? 'selected' : '' }}>Owner</option>
+                </select>
+            @else
+                <input type="hidden" name="role" value="{{ $user->role }}">
+                <input id="role" type="text" value="{{ ucfirst($user->role) }}" disabled>
+                <div class="hint">Peran tidak dapat diubah.</div>
+            @endif
             @error('role')
                 <div class="err">{{ $message }}</div>
             @enderror

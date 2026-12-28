@@ -43,11 +43,19 @@ class UserController extends Controller
 
     public function create()
     {
+        if (Auth::user()?->role !== 'owner') {
+            return redirect()->route('users.index')->with('error', 'Hanya owner yang dapat menambah user.');
+        }
+
         return view('users.create');
     }
 
     public function store(Request $request)
     {
+        if (Auth::user()?->role !== 'owner') {
+            return redirect()->route('users.index')->with('error', 'Hanya owner yang dapat menambah user.');
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:users,name'],
             'role' => ['required', 'in:owner,pekerja'],
@@ -66,11 +74,19 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
+        if (Auth::user()?->role !== 'owner' && $user->id !== Auth::id()) {
+            return redirect()->route('users.index')->with('error', 'Anda hanya dapat mengedit akun sendiri.');
+        }
+
         return view('users.edit', compact('user'));
     }
 
     public function update(Request $request, User $user)
     {
+        if (Auth::user()?->role !== 'owner' && $user->id !== Auth::id()) {
+            return redirect()->route('users.index')->with('error', 'Anda hanya dapat mengedit akun sendiri.');
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', Rule::unique('users', 'name')->ignore($user->id)],
             'role' => ['required', 'in:owner,pekerja'],
@@ -94,8 +110,8 @@ class UserController extends Controller
 
         $isOtherUser = $user->id !== Auth::id();
 
-        if ($passwordChanged && $isOtherUser) {
-            $validated['must_change_password'] = true;
+        if ($passwordChanged) {
+            $validated['must_change_password'] = false;
         }
 
         $user->update($validated);
@@ -107,11 +123,12 @@ class UserController extends Controller
         return redirect()->route('users.index')->with('success', 'Data user berhasil diperbarui.');
     }
 
-    /**
-     * Aktifkan atau nonaktifkan akun pengguna.
-     */
     public function updateStatus(Request $request, User $user)
     {
+        if (Auth::user()?->role !== 'owner') {
+            return redirect()->route('users.index')->with('error', 'Hanya owner yang dapat mengubah status akun.');
+        }
+
         $validated = $request->validate([
             'is_active' => ['required', 'boolean'],
         ]);
@@ -136,12 +153,12 @@ class UserController extends Controller
         );
     }
 
-    /**
-     * Reset password pengguna. Bila password tidak diisi, sistem membuat
-     * password sementara dan menampilkannya satu kali.
-     */
     public function resetPassword(Request $request, User $user)
     {
+        if (Auth::user()?->role !== 'owner' && $user->id !== Auth::id()) {
+            return redirect()->route('users.index')->with('error', 'Anda hanya dapat mereset password akun sendiri.');
+        }
+
         $validated = $request->validate([
             'password' => ['nullable', 'string', 'min:6', 'confirmed'],
         ], [
@@ -155,7 +172,7 @@ class UserController extends Controller
 
         $user->update([
             'password' => $password,
-            'must_change_password' => $user->id !== Auth::id(),
+            'must_change_password' => false,
         ]);
         $this->terminateAccess($user);
 
@@ -167,9 +184,6 @@ class UserController extends Controller
             ]);
     }
 
-    /**
-     * Hapus token mobile dan sesi web pengguna agar aksesnya langsung berhenti.
-     */
     private function terminateAccess(User $user): void
     {
         if ($user->id === Auth::id()) {

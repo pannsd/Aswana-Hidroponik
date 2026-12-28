@@ -10,6 +10,13 @@ class BatchPlant extends Model
     public const ZONA_AWAL = 'awal';
     public const ZONA_PEMBESARAN = 'pembesaran';
     public const BARIS_MAKS = 8;
+    public const LUBANG_PER_BARIS = 40;
+    public const KAPASITAS_MEJA = self::BARIS_MAKS * self::LUBANG_PER_BARIS;
+
+    public static function kapasitasBaris(int $dari, int $sampai): int
+    {
+        return max(0, $sampai - $dari + 1) * self::LUBANG_PER_BARIS;
+    }
 
     protected $fillable = [
         'plant_batch_id',
@@ -60,6 +67,11 @@ class BatchPlant extends Model
     public function getZonaLabelAttribute(): string
     {
         return $this->zona === self::ZONA_PEMBESARAN ? '1.250 PPM · Meja Pembesaran' : '750 PPM · Meja Awal';
+    }
+
+    public function getZonaDariMejaAttribute(): string
+    {
+        return $this->meja?->zona ?? $this->zona;
     }
 
     public function getZonaPpmAttribute(): int

@@ -16,9 +16,6 @@ class NutritionApiController extends Controller
     {
     }
 
-    /**
-     * Daftar tandon + sisa stok A & B (dipakai aplikasi mobile).
-     */
     public function tandoons()
     {
         $stock = $this->service->stockItems();

@@ -1,6 +1,4 @@
-{{-- Gaya modul Pesanan (mengikuti desain Figma) --}}
 <style>
-    /* ---------- Daftar pesanan ---------- */
     .ord { padding-bottom: 24px; }
 
     .ord-search {
@@ -33,7 +31,6 @@
     .ord-chips .chip .count.bad { background: var(--red-soft); color: var(--red); }
     .ord-chips .chip.active .count.bad { background: rgba(255, 255, 255, .22); color: #fff; }
 
-    /* laporan mingguan */
     .ord-report { margin: 2px 0 14px; }
     .ord-report-head { display: flex; align-items: center; gap: 12px; }
     .ord-report-ico {
@@ -84,7 +81,6 @@
     }
     .ord-metric small { margin-top: 6px; font-size: 10px; font-weight: 500; line-height: 15px; color: #64748b; }
 
-    /* judul & filter daftar */
     .ord-list-head {
         display: flex; align-items: center; gap: 8px;
         margin: 16px 2px 10px;
@@ -106,7 +102,6 @@
         width: 12px; height: 12px; color: #94a3b8; pointer-events: none;
     }
 
-    /* kartu pesanan */
     .ord-card {
         display: grid; grid-template-columns: minmax(0, 1fr) auto 14px;
         gap: 2px 6px; align-items: center;
@@ -159,7 +154,6 @@
     .ord-note > svg { width: 15px; height: 15px; flex: 0 0 auto; margin-top: 1px; color: var(--green700); }
     .ord-note p { margin: 0; font-size: 9.8px; line-height: 1.5; color: var(--muted); }
 
-    /* ---------- Form input pesanan ---------- */
     .ord-intro {
         margin-bottom: 16px; padding: 17px;
         border: 1px solid #dcede2; border-radius: 16px; background: #eaf5ee;
@@ -173,9 +167,7 @@
 
     .ord-form .field { margin-bottom: 16px; }
 
-    /* ringkasan error tetap terlihat walau form di-scroll ke bawah */
     .ord-err-sticky {
-        /* bersisik di bawah toast error agar keduanya tak saling menutupi */
         position: sticky; top: 80px; z-index: 20;
         margin: -14px -14px 14px; padding: 11px 14px;
         background: #fbecea; border-bottom: 1px solid #f3d3cf; color: #9b2c2c;
@@ -321,7 +313,6 @@
     }
     .ord-submit[disabled] { opacity: .72; cursor: wait; }
 
-    /* riwayat input hari ini */
     .ord-history {
         display: flex; flex-direction: column; gap: 12px;
         margin-top: 8px; padding-top: 9px; border-top: 1px solid #e5e7eb;
@@ -357,7 +348,6 @@
         background: #e4f3e8; color: #196538; font-size: 10px; font-weight: 600;
     }
 
-    /* ---------- Detail & aksi pesanan ---------- */
     .ord-badge {
         display: inline-flex; align-items: center;
         padding: 3px 9px 3px 20px;

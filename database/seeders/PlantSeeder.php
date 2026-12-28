@@ -8,9 +8,6 @@ use Illuminate\Database\Seeder;
 
 class PlantSeeder extends Seeder
 {
-    /**
-     * Master tanaman + item benih di inventaris (satuan gram).
-     */
     public function run(): void
     {
         $plants = [
@@ -50,9 +47,7 @@ class PlantSeeder extends Seeder
                 ]
             );
 
-            // Stok awal hanya diberikan bila item baru dibuat dan masih 0.
             if ($item->wasRecentlyCreated === false && (int) $item->stock === 0) {
-                // Biarkan 0 bila memang habis; pemilik bisa menambah stok via Inventaris.
             }
 
             $plant->forceFill(['benih_item_id' => $item->id])->save();

@@ -1,11 +1,21 @@
 @php
     $mejaOptions = $mejas ?? collect();
     $plantOptions = $plants ?? collect();
+    $mejaTerisi = $mejaOptions->mapWithKeys(fn ($meja) => [
+        $meja->id => $meja->batchPlants
+            ->map(fn ($p) => [
+                'id' => $p->id,
+                'nama' => $p->nama_tanaman,
+                'dari' => (int) $p->baris_dari,
+                'sampai' => (int) $p->baris_sampai,
+            ])
+            ->values()
+            ->toJson(),
+    ]);
 @endphp
 
 <div class="scrim" data-close></div>
 
-{{-- ============ DETAIL TANAMAN (di meja) ============ --}}
 <div class="sheet" id="sheet-detail">
     <div class="sheet-handle"></div>
     <div class="sheet-head">
@@ -28,16 +38,15 @@
     </div>
     <div class="sheet-actions">
         <button type="button" class="btn ghost" id="btn-edit-plant">Edit</button>
-        <form id="detail-delete-form" method="POST" onsubmit="return confirm('Hapus tanaman ini dari meja? Stok benih tidak berubah.')">
+        <form id="detail-delete-form" method="POST" onsubmit="return confirm('Hapus tanaman ini dari meja karena gagal sebelum panen? Sisa semai tidak kembali dan stok benih tetap berkurang.')">
             @csrf
             @method('DELETE')
             <button type="submit" class="btn danger" style="width: 100%">Hapus</button>
         </form>
     </div>
-    <div class="sheet-note">Pindah &amp; Panen ada di baris kartu · Hapus tidak memotong stok</div>
+    <div class="sheet-note">Pindah &amp; Panen ada di baris kartu · <b>Hapus</b> untuk tanaman gagal sebelum panen (sisa semai tidak kembali)</div>
 </div>
 
-{{-- ============ EDIT TANAMAN (di meja) ============ --}}
 <div class="sheet" id="sheet-editplant">
     <div class="sheet-handle"></div>
     <div class="sheet-head">
@@ -48,7 +57,7 @@
         <span class="soft-icon"><x-icon name="sprout" /></span>
         <div style="flex: 1; min-width: 0">
             <div class="plant-name" id="editplant-nama">—</div>
-            <div class="plant-qty">Koreksi jumlah lubang, meja, atau baris</div>
+            <div class="plant-qty">Koreksi jumlah lubang, meja, atau baris · {{ \App\Models\BatchPlant::LUBANG_PER_BARIS }} lubang/baris</div>
         </div>
         <span class="zone-tag zt-750" id="editplant-zona">750 PPM</span>
     </div>
@@ -59,7 +68,7 @@
             <label>Meja</label>
             <select name="planting_table_id" id="editplant-meja" required>
                 @foreach ($mejaOptions as $meja)
-                    <option value="{{ $meja->id }}">{{ $meja->label }}</option>
+                    <option value="{{ $meja->id }}" data-zona="{{ $meja->zona }}" data-ppm="{{ $meja->zona_ppm }}" data-terisi="{{ $mejaTerisi[$meja->id] ?? '[]' }}">{{ $meja->label }} ({{ $meja->zona_label }})</option>
                 @endforeach
             </select>
         </div>
@@ -81,13 +90,14 @@
                 </select>
             </div>
         </div>
+        <div class="hint" id="editplant-baris-hint" style="margin-bottom: 9px"></div>
         <div class="field" style="margin-bottom: 0">
             <label>Jumlah lubang <span class="req">*</span></label>
             <div class="input-suffix">
-                <input type="number" name="jumlah_lubang" id="editplant-jumlah" min="1" max="100000" required>
+                <input type="number" name="jumlah_lubang" id="editplant-jumlah" min="1" max="320" required>
                 <span>lubang</span>
             </div>
-            <div class="hint">Stok benih tidak berubah saat data tanaman dikoreksi.</div>
+            <div class="hint">Maksimal {{ \App\Models\BatchPlant::LUBANG_PER_BARIS }} lubang per baris. Stok benih tidak berubah saat data tanaman dikoreksi.</div>
         </div>
         <div class="sheet-actions">
             <button type="button" class="btn ghost" data-close>Batal</button>
@@ -96,7 +106,6 @@
     </form>
 </div>
 
-{{-- ============ PINDAH KE MEJA PEMBESARAN ============ --}}
 <div class="sheet" id="sheet-pindah">
     <div class="sheet-handle"></div>
     <div class="sheet-head">
@@ -113,7 +122,7 @@
     </div>
     <div class="sheet-hint">
         Pindah ke <b>Meja Pembesaran · 1.250 PPM</b>. Usia tetap ikut batch <b id="pindah-batch">—</b> (tidak direset).
-        Stok benih tidak tersentuh.
+        Stok benih tidak tersentuh. Baris tujuan harus kosong; 1 baris = {{ \App\Models\BatchPlant::LUBANG_PER_BARIS }} lubang.
     </div>
     <form id="pindah-form" method="POST">
         @csrf
@@ -121,7 +130,7 @@
             <label>Meja tujuan</label>
             <select name="planting_table_id" required>
                 @foreach ($mejaOptions as $meja)
-                    <option value="{{ $meja->id }}">{{ $meja->label }}</option>
+                    <option value="{{ $meja->id }}" data-zona="{{ $meja->zona }}" data-ppm="{{ $meja->zona_ppm }}" data-terisi="{{ $mejaTerisi[$meja->id] ?? '[]' }}">{{ $meja->label }} ({{ $meja->zona_label }})</option>
                 @endforeach
             </select>
         </div>
@@ -143,6 +152,7 @@
                 </select>
             </div>
         </div>
+        <div class="hint" id="pindah-baris-hint" style="margin-bottom: 9px"></div>
         <div class="field" style="margin-bottom: 0">
             <label>Jumlah dipindah</label>
             <div class="input-suffix">
@@ -157,7 +167,6 @@
     </form>
 </div>
 
-{{-- ============ DETAIL / EDIT SEMAI ============ --}}
 <div class="sheet" id="sheet-semai">
     <div class="sheet-handle"></div>
     <div class="sheet-head">
@@ -191,13 +200,20 @@
                 </div>
             </div>
             <div class="field">
-                <label>Tempat semai</label>
-                <input type="text" name="tempat_semai" id="semai-input-tempat" maxlength="60" placeholder="Contoh: Baki A">
+                <label>Pemakaian benih <span class="req">*</span></label>
+                <div class="input-suffix">
+                    <input type="number" name="gram_dipakai" id="semai-input-gram" step="0.01" min="0.01" max="100000" value="0.25" required>
+                    <span>gram</span>
+                </div>
             </div>
+        </div>
+        <div class="field">
+            <label>Tempat semai</label>
+            <input type="text" name="tempat_semai" id="semai-input-tempat" maxlength="60" placeholder="Contoh: Baki A">
         </div>
         <div class="semai-stock-note" id="semai-stock-note"></div>
         <div class="sheet-note" style="text-align: left; margin-top: 0" id="semai-hint">
-            Ubah jumlah butir → stok benih dikoreksi selisihnya + log audit.
+            Ubah jumlah butir → stok tetap. Ubah gram dipakai → stok dikoreksi selisihnya + log audit.
         </div>
         <div class="sheet-actions">
             <button type="button" class="btn ghost" data-close>Batal</button>
@@ -205,7 +221,7 @@
         </div>
     </form>
     <form id="semai-delete-form" method="POST" style="margin-top: 9px"
-        onsubmit="return confirm('Hapus entri semai ini? Stok benih dikembalikan penuh karena belum ada yang ditanam.')">
+        onsubmit="return confirm('Hapus entri semai ini (salah input)? Stok benih dikembalikan sesuai gram yang tercatat bila belum ada yang ditanam.')">
         @csrf
         @method('DELETE')
         <button type="submit" class="btn danger" style="width: 100%" id="semai-delete-btn">Hapus Semai</button>
@@ -213,7 +229,6 @@
     <div class="sheet-note">Hapus hanya bisa jika belum ada bibit yang ditanam ke meja.</div>
 </div>
 
-{{-- ============ TANAM KE MEJA ============ --}}
 <div class="sheet" id="sheet-tanam">
     <div class="sheet-handle"></div>
     <div class="sheet-head">
@@ -238,7 +253,7 @@
             <label>Meja tujuan <span class="req">*</span></label>
             <select name="planting_table_id" required>
                 @foreach ($mejaOptions as $meja)
-                    <option value="{{ $meja->id }}">{{ $meja->label }}</option>
+                    <option value="{{ $meja->id }}" data-zona="{{ $meja->zona }}" data-ppm="{{ $meja->zona_ppm }}" data-terisi="{{ $mejaTerisi[$meja->id] ?? '[]' }}">{{ $meja->label }} ({{ $meja->zona_label }})</option>
                 @endforeach
             </select>
         </div>
@@ -260,6 +275,7 @@
                 </select>
             </div>
         </div>
+        <div class="hint" id="tanam-baris-hint" style="margin-bottom: 9px"></div>
         <div class="field">
             <label>Jumlah hidup <span class="req">*</span></label>
             <div class="input-suffix">
@@ -290,7 +306,6 @@
     </form>
 </div>
 
-{{-- ============ TAMBAH BATCH ============ --}}
 <div class="sheet" id="sheet-tambahbatch">
     <div class="sheet-handle"></div>
     <div class="sheet-head">
@@ -298,7 +313,7 @@
         <button type="button" class="sheet-close" data-close>✕</button>
     </div>
     <form action="{{ route('batches.store') }}" method="POST" id="tambahbatch-form" class="js-stock-form"
-        data-confirm="Simpan batch dan semai ini? Stok benih akan dipotong sesuai jumlah butir yang disemai.">
+        data-confirm="Simpan batch dan semai ini? Stok benih dipotong sesuai gram dipakai tiap entri (default 0,25 gram).">
         @csrf
         <div class="form-grid">
             <div class="field">
@@ -320,7 +335,6 @@
 
         <div class="sheet-section">
             <b>Tanaman yang disemai</b>
-            <small>stok benih dipotong saat disimpan</small>
         </div>
         <div id="tambah-items"></div>
         <button type="button" class="add-plant" id="btn-add-item">
@@ -333,8 +347,10 @@
                 Aturan stok benih
             </div>
             <div style="padding: 8px 11px; font-size: 9.5px; line-height: 1.45; color: #6B4A1C; background: #FFF9EE; border-radius: 0 0 12px 12px">
-                Stok benih berkurang <b>sesuai jumlah butir yang disemai</b> setelah kamu menekan Simpan.
-                Stok kurang → batch ditolak dan stok tidak berubah. Benih gagal semai tidak mengembalikan stok.
+                Stok benih berkurang <b>sesuai pemakaian gram tiap entri semai</b> setelah kamu menekan Simpan.
+                Default <b>0,25 gram</b> (1 gram = 4 kali semai); kalau sesi itu butuh lebih, ubah angkanya (mis. 0,5 gram).
+                Jumlah butir tetap dicatat untuk bibit yang disemai. Stok kurang → batch ditolak dan stok tidak berubah.
+                Benih gagal semai tidak mengembalikan stok.
             </div>
         </div>
 
@@ -354,13 +370,17 @@
                 @foreach ($plantOptions as $plant)
                     <option value="{{ $plant->id }}"
                         data-nama="{{ $plant->nama }}"
-                        data-stok="{{ (int) ($plant->benihItem?->stock ?? 0) }}">{{ $plant->nama }}</option>
+                        data-stok="{{ (float) ($plant->benihItem?->stock ?? 0) }}">{{ $plant->nama }}</option>
                 @endforeach
             </select>
         </div>
         <div class="field">
             <label>Butir</label>
             <input type="number" name="items[__IDX__][jumlah_butir]" min="1" max="100000" placeholder="50" required>
+        </div>
+        <div class="field">
+            <label>Gram</label>
+            <input type="number" name="items[__IDX__][gram_dipakai]" step="0.01" min="0.01" max="100000" value="0.25" required>
         </div>
         <div class="field">
             <label>Tempat semai</label>
@@ -371,7 +391,6 @@
     </div>
 </template>
 
-{{-- ============ EDIT BATCH (satu per batch) ============ --}}
 @foreach ($batches as $batch)
     <div class="sheet" id="sheet-editbatch-{{ $batch->id }}">
         <div class="sheet-handle"></div>
@@ -414,6 +433,7 @@
                         <div class="bp-name">{{ $entry->nama_tanaman }} <span class="zone-tag zt-semai" style="font-size: 8px; padding: 2px 5px">SEMAI</span></div>
                         <div class="bp-meta">
                             {{ number_format($entry->jumlah_butir, 0, ',', '.') }} butir disemai
+                            · {{ \App\Models\InventoryItem::formatStock($entry->gram_dipakai ?? 0.25) }} gram
                             · ditanam {{ number_format($entry->jumlah_ditanam, 0, ',', '.') }}
                             · gagal {{ number_format($entry->jumlah_gagal, 0, ',', '.') }}
                             @if ($entry->tempat_semai)
@@ -424,7 +444,7 @@
                     <span class="bp-qty">{{ number_format($entry->sisa, 0, ',', '.') }} butir sisa</span>
                     @if ($entry->jumlah_ditanam === 0)
                         <form action="{{ route('semai.destroy', $entry) }}" method="POST"
-                            onsubmit="return confirm('Hapus semai {{ $entry->nama_tanaman }} {{ $entry->jumlah_butir }} butir? Stok benih dikembalikan.')">
+                            onsubmit="return confirm('Hapus semai {{ $entry->nama_tanaman }} {{ $entry->jumlah_butir }} butir (salah input)? Stok benih dikembalikan sesuai gram yang tercatat.')">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="bp-del">Hapus</button>
@@ -445,7 +465,7 @@
                     </div>
                     <span class="bp-qty">{{ number_format($item->jumlah_lubang, 0, ',', '.') }} lubang</span>
                     <form action="{{ route('tanaman.destroy', $item) }}" method="POST"
-                        onsubmit="return confirm('Hapus {{ $item->nama_tanaman }} {{ $item->jumlah_lubang }} lubang di {{ $item->lokasi }}? Stok benih tidak berubah.')">
+                        onsubmit="return confirm('Hapus {{ $item->nama_tanaman }} {{ $item->jumlah_lubang }} lubang di {{ $item->lokasi }} karena gagal sebelum panen? Sisa semai tidak kembali dan stok benih tetap berkurang.')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="bp-del">Hapus</button>
@@ -466,7 +486,7 @@
 
         <div class="inline-add" id="inline-add-{{ $batch->id }}">
             <form action="{{ route('semai.store', $batch) }}" method="POST" class="js-stock-form"
-                data-confirm="Tambah semai ke batch ini? Stok benih akan berkurang sesuai jumlah butir.">
+                data-confirm="Tambah semai ke batch ini? Stok benih berkurang sesuai gram dipakai (default 0,25 gram).">
                 @csrf
                 <div class="form-grid">
                     <div class="field">
@@ -476,7 +496,7 @@
                             @foreach ($plants as $plant)
                                 <option value="{{ $plant->id }}"
                                     data-nama="{{ $plant->nama }}"
-                                    data-stok="{{ (int) ($plant->benihItem?->stock ?? 0) }}">{{ $plant->nama }}</option>
+                                    data-stok="{{ (float) ($plant->benihItem?->stock ?? 0) }}">{{ $plant->nama }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -487,10 +507,17 @@
                             <span>butir</span>
                         </div>
                     </div>
-                </div>
-                <div class="field">
-                    <label>Tempat semai</label>
-                    <input type="text" name="tempat_semai" maxlength="60" placeholder="Baki A">
+                    <div class="field">
+                        <label>Pemakaian benih</label>
+                        <div class="input-suffix">
+                            <input type="number" name="gram_dipakai" step="0.01" min="0.01" max="100000" value="0.25" required>
+                            <span>gram</span>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Tempat semai</label>
+                        <input type="text" name="tempat_semai" maxlength="60" placeholder="Baki A">
+                    </div>
                 </div>
                 <div class="semai-stock-note"></div>
                 <button type="submit" class="btn block sm">Simpan Semai · stok benih berkurang</button>
@@ -500,7 +527,7 @@
 
         <div class="sheet-note" style="text-align: left">
             Ubah tanggal semai → <b>usia semua tanaman ikut berubah</b>; tidak ada yang dipindah/dipanen otomatis.
-            Hapus semai mengembalikan stok hanya bila belum ditanam; hapus tanaman di meja <b>tidak menyentuh stok</b>.
+            Stok benih dipotong sesuai gram dipakai per sesi semai (default 0,25 gram; 1 gram = 4 kali semai). Hapus semai/batch = salah input — gram dikembalikan hanya bila belum ada yang ditanam. Gagal semai dicatat saat tanam ke meja; hapus tanaman di meja <b>tidak menyentuh stok</b>.
         </div>
 
         <div class="sheet-actions">

@@ -67,7 +67,6 @@
     </main>
 
     <script>
-        // Skala kartu splash di desktop mengikuti tinggi layar, seperti preview Figma.
         (function () {
             var card = document.querySelector('.splash-card');
             if (!card) return;

@@ -1,7 +1,3 @@
-/* ==========================================================================
-   ASWANA Hidroponik — design system (mengikuti prototype Figma)
-   ========================================================================== */
-
 :root {
     --bg: #f4f8f1;
     --page: #d8e7d2;
@@ -64,10 +60,6 @@ svg {
     display: block;
 }
 
-/* --------------------------------------------------------------------------
-   Bingkai HP (di desktop tampil seperti mockup, di HP full screen)
-   -------------------------------------------------------------------------- */
-
 .app-frame {
     position: relative;
     display: flex;
@@ -90,8 +82,6 @@ svg {
     }
 
     .app-frame {
-        /* Tinggi tetap sesuai desain; diskalakan via --app-zoom (lihat
-           script di layouts/app.blade.php) agar proporsional seperti Figma. */
         height: 880px;
         zoom: var(--app-zoom, 1);
         border-radius: 38px;
@@ -101,10 +91,6 @@ svg {
             0 0 0 1px rgba(8, 37, 26, 0.08);
     }
 }
-
-/* --------------------------------------------------------------------------
-   Header aplikasi
-   -------------------------------------------------------------------------- */
 
 .app-header {
     display: flex;
@@ -172,10 +158,6 @@ svg {
     height: 20px;
 }
 
-/* --------------------------------------------------------------------------
-   Area konten
-   -------------------------------------------------------------------------- */
-
 .app-content {
     flex: 1;
     min-height: 0;
@@ -188,10 +170,6 @@ svg {
 .app-content::-webkit-scrollbar {
     display: none;
 }
-
-/* --------------------------------------------------------------------------
-   Navigasi bawah
-   -------------------------------------------------------------------------- */
 
 .bottom-nav {
     position: absolute;
@@ -242,10 +220,6 @@ svg {
     background: var(--green100);
 }
 
-/* --------------------------------------------------------------------------
-   FAB
-   -------------------------------------------------------------------------- */
-
 .fab {
     position: absolute;
     right: 16px;
@@ -267,10 +241,6 @@ svg {
     width: 24px;
     height: 24px;
 }
-
-/* --------------------------------------------------------------------------
-   Alert / flash
-   -------------------------------------------------------------------------- */
 
 .alert {
     display: flex;
@@ -303,8 +273,6 @@ svg {
     border-color: #f3d3cf;
     color: var(--red);
 }
-
-/* Toast notifikasi (muncul di atas area konten, tidak ikut ter-scroll) */
 
 .toast {
     position: absolute;
@@ -437,10 +405,6 @@ svg {
     .toast.is-leaving { animation: none; }
 }
 
-/* --------------------------------------------------------------------------
-   Section
-   -------------------------------------------------------------------------- */
-
 .section {
     margin-bottom: 16px;
 }
@@ -465,10 +429,6 @@ svg {
     color: var(--muted);
 }
 
-/* --------------------------------------------------------------------------
-   Kartu
-   -------------------------------------------------------------------------- */
-
 .card {
     padding: 14px;
     background: #fff;
@@ -479,10 +439,6 @@ svg {
 .card.pad-sm {
     padding: 12px;
 }
-
-/* --------------------------------------------------------------------------
-   Pill & chip
-   -------------------------------------------------------------------------- */
 
 .pill {
     display: inline-flex;
@@ -584,10 +540,6 @@ svg {
     background: rgba(255, 255, 255, 0.2);
     color: #fff;
 }
-
-/* --------------------------------------------------------------------------
-   Beranda
-   -------------------------------------------------------------------------- */
 
 .welcome {
     position: relative;
@@ -709,8 +661,6 @@ svg {
     color: rgba(255, 255, 255, 0.7);
 }
 
-/* grafik batang */
-
 .chart {
     display: flex;
     align-items: flex-end;
@@ -784,8 +734,6 @@ svg {
     color: var(--ink);
 }
 
-/* ringkasan 2x2 */
-
 .summary-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -847,8 +795,6 @@ svg {
     color: var(--muted);
 }
 
-/* daftar akses cepat */
-
 .list-card {
     padding: 3px 12px;
     background: #fff;
@@ -905,10 +851,6 @@ svg {
     flex: 0 0 auto;
     color: var(--muted);
 }
-
-/* --------------------------------------------------------------------------
-   Meja tanam
-   -------------------------------------------------------------------------- */
 
 .table-card {
     margin-bottom: 10px;
@@ -1053,10 +995,6 @@ svg {
     flex: 1;
 }
 
-/* --------------------------------------------------------------------------
-   Tombol
-   -------------------------------------------------------------------------- */
-
 .btn {
     display: inline-flex;
     align-items: center;
@@ -1115,10 +1053,6 @@ svg {
     border-radius: 10px;
     font-size: 10px;
 }
-
-/* --------------------------------------------------------------------------
-   Form
-   -------------------------------------------------------------------------- */
 
 .form-card {
     padding: 16px;
@@ -1204,10 +1138,6 @@ svg {
     color: var(--muted);
 }
 
-/* --------------------------------------------------------------------------
-   Pengguna
-   -------------------------------------------------------------------------- */
-
 .user-row {
     display: flex;
     align-items: center;
@@ -1279,7 +1209,6 @@ svg {
     color: var(--red);
 }
 
-/* Header: aksi cepat (manajemen pengguna & keluar) */
 .header-actions {
     position: relative;
     display: flex;
@@ -1288,7 +1217,6 @@ svg {
     margin-left: auto;
 }
 
-/* Ringkasan & pencarian pengguna */
 .user-summary {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -1360,7 +1288,6 @@ svg {
     color: var(--ink);
 }
 
-/* Password sementara hasil reset */
 .temp-password {
     margin-bottom: 12px;
     padding: 13px;
@@ -1413,10 +1340,6 @@ svg {
     color: var(--muted);
 }
 
-/* --------------------------------------------------------------------------
-   Empty state
-   -------------------------------------------------------------------------- */
-
 .empty {
     padding: 44px 24px;
     text-align: center;
@@ -1450,10 +1373,6 @@ svg {
 .empty .btn {
     margin-top: 14px;
 }
-
-/* --------------------------------------------------------------------------
-   Utilitas
-   -------------------------------------------------------------------------- */
 
 .row {
     display: flex;
@@ -1503,10 +1422,6 @@ svg {
 .hide {
     display: none !important;
 }
-
-/* --------------------------------------------------------------------------
-   Layar form (Informasi Meja Tanam / Input Data Baru)
-   -------------------------------------------------------------------------- */
 
 .app-content.no-nav {
     padding-bottom: 28px;
@@ -1758,12 +1673,6 @@ svg {
     color: var(--red);
 }
 
-/* ==========================================================================
-   Tipografi & warna global — Aswana Hidroponik
-   Headline: Poppins 700 (20–28px) | Body: Inter 400 (13–20px)
-   Label/Tombol/Tab/Badge: Inter 600 (12–16px)
-   ========================================================================== */
-
 :root {
     --bg: #E5F1E8;
     --page: #D5E6D9;
@@ -1787,7 +1696,6 @@ body {
     font-weight: 400;
 }
 
-/* Headline / judul utama / judul kartu */
 .app-title,
 .screen-title,
 .section-title,
@@ -1815,7 +1723,6 @@ body {
     font-size: 28px;
 }
 
-/* Body / deskripsi / input */
 .app-subtitle,
 .section-sub,
 .welcome p,
@@ -1855,7 +1762,6 @@ body {
     font-size: 13px;
 }
 
-/* Label / tombol / tab / badge / sub-label form */
 .field label,
 .field .err,
 .btn,
@@ -1906,7 +1812,6 @@ body {
     min-height: 116px;
 }
 
-/* Logo berupa gambar di header (menggantikan ikon daun) */
 img.app-logo {
     object-fit: contain;
     padding: 4px;
@@ -1917,7 +1822,6 @@ img.app-logo {
     cursor: pointer;
 }
 
-/* Menu akun: Ganti Password (semua role) & Manajemen User (khusus owner) */
 .account-menu {
     position: relative;
 }
@@ -1963,17 +1867,11 @@ img.app-logo {
     flex: 0 0 auto;
 }
 
-/* --------------------------------------------------------------------------
-   Welcome / Tampilan Utama (mengikuti frame Figma 156:1820)
-   -------------------------------------------------------------------------- */
-
 .splash-body {
     --splash-ink: #002114;
     --splash-brand: #003926;
     --splash-muted: #4a6356;
 
-    /* Skala tipografi splash — mengikuti halaman welcome versi GitHub:
-       Poppins untuk judul, Inter untuk teks isi. */
     --splash-title-size: 26px;
     --splash-tagline-size: 13px;
     --splash-badge-size: 12px;
@@ -2017,8 +1915,6 @@ img.app-logo {
 @media (min-width: 560px) {
     .splash-card {
         min-height: 0;
-        /* Tinggi tetap sesuai desain; diskalakan via --splash-zoom
-           (lihat script di welcome.blade.php) seperti preview Figma. */
         height: 924px;
         zoom: var(--splash-zoom, 1);
         border-radius: 40px;
@@ -2027,8 +1923,6 @@ img.app-logo {
             0 0 0 1px rgba(0, 57, 38, 0.04);
     }
 }
-
-/* Ambient leaf aura + gelombang dekoratif */
 
 .splash-aura {
     position: absolute;
@@ -2069,8 +1963,6 @@ img.app-logo {
     height: 440px;
     max-width: none;
 }
-
-/* Konten tengah: logo, judul, tagline, badge */
 
 .splash-main {
     position: relative;
@@ -2179,8 +2071,6 @@ img.app-logo {
     color: rgba(74, 99, 86, 0.4);
 }
 
-/* Aksi bawah: CTA, hint, footer, home indicator */
-
 .splash-foot {
     position: relative;
     z-index: 1;
@@ -2284,12 +2174,6 @@ img.app-logo {
     }
 }
 
-/* ==========================================================================
-   Koreksi ukuran huruf halaman aplikasi
-   Blok tipografi global membuat semua judul 20px sehingga terlihat terlalu
-   besar di layar HP. Bagian ini mengembalikan ukuran kompak desain awal.
-   ========================================================================== */
-
 .app-title { font-size: 14.5px; font-weight: 800; }
 .screen-title { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
 .app-subtitle { font-size: 10px; font-weight: 600; }
@@ -2313,5 +2197,3 @@ img.app-logo {
 .btn { font-size: 11px; font-weight: 700; }
 .btn.sm,
 .btn.xs { font-size: 11px; }
-
-

@@ -196,7 +196,7 @@
                         <select name="status" id="ord-status-{{ $order->id }}"
                             class="ord-badge {{ $badgeClass }}"
                             aria-label="Ubah status pesanan ini"
-                            onchange="if (confirm('Ubah status pesanan menjadi ' + this.options[this.selectedIndex].text + '?')) { this.form.submit(); } else { this.value = '{{ $statusKey }}'; }">
+                            onchange="var sel = this, prev = '{{ $statusKey }}'; appConfirm('Ubah status pesanan menjadi ' + sel.options[sel.selectedIndex].text + '?').then(function (ok) { if (ok) { HTMLFormElement.prototype.submit.call(sel.form); } else { sel.value = prev; } });">
                             @foreach ($statusLabels as $value => $label)
                                 <option value="{{ $value }}" {{ $statusKey === $value ? 'selected' : '' }}>{{ $label }}</option>
                             @endforeach

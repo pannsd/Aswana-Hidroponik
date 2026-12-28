@@ -10,15 +10,10 @@ use Illuminate\Database\Seeder;
 
 class DataTanamSeeder extends Seeder
 {
-    /**
-     * Contoh 2 batch: satu masih semai, satu sudah tersebar di meja (750 & 1.250 PPM).
-     * Jalankan setelah PlantSeeder dan PlantingSeeder.
-     */
     public function run(): void
     {
         $service = app(PlantingService::class);
 
-        // Rapikan nama batch contoh versi lama (sebelumnya dinamai dari isinya).
         $legacyNames = [
             'Selada Pagi' => 'Usia 1',
             'Kangkung & Mint' => 'Usia 2',
@@ -33,7 +28,6 @@ class DataTanamSeeder extends Seeder
             return;
         }
 
-        // Batch 1: semai hari ini — masih di kotak SEMAI.
         $batch1 = PlantBatch::create([
             'nama' => 'Usia 1',
             'tanggal_semai' => now()->toDateString(),
@@ -49,12 +43,12 @@ class DataTanamSeeder extends Seeder
             ]);
         }
 
-        // Batch 2: semai 25 hari lalu — sebagian sudah ditanam & dipindah.
         $kangkung = Plant::where('nama', 'Kangkung')->first();
         $mint = Plant::where('nama', 'Mint')->first();
-        $mejas = PlantingTable::orderBy('kode_meja')->pluck('id')->values();
+        $mejaAwal = PlantingTable::where('zona', PlantingTable::ZONA_AWAL)->orderBy('kode_meja')->value('id');
+        $mejaPembesaran = PlantingTable::where('zona', PlantingTable::ZONA_PEMBESARAN)->orderBy('kode_meja')->value('id');
 
-        if ($mejas->isEmpty()) {
+        if (! $mejaAwal || ! $mejaPembesaran) {
             return;
         }
 
@@ -72,7 +66,7 @@ class DataTanamSeeder extends Seeder
             ]);
 
             $tanam = $service->plantSemai($entry, [
-                'planting_table_id' => $mejas[0],
+                'planting_table_id' => $mejaAwal,
                 'baris_dari' => 1,
                 'baris_sampai' => 1,
                 'jumlah_hidup' => 30,
@@ -82,7 +76,7 @@ class DataTanamSeeder extends Seeder
 
             if ($tanam) {
                 $service->moveToPembesaran($tanam, [
-                    'planting_table_id' => $mejas[count($mejas) > 1 ? 1 : 0],
+                    'planting_table_id' => $mejaPembesaran,
                     'baris_dari' => 3,
                     'baris_sampai' => 3,
                     'jumlah' => 10,
@@ -92,7 +86,7 @@ class DataTanamSeeder extends Seeder
             $entry->refresh();
             if ($entry->sisa > 0) {
                 $service->plantSemai($entry, [
-                    'planting_table_id' => $mejas[0],
+                    'planting_table_id' => $mejaAwal,
                     'baris_dari' => 2,
                     'baris_sampai' => 2,
                     'jumlah_hidup' => $entry->sisa - 12,
@@ -110,7 +104,7 @@ class DataTanamSeeder extends Seeder
             ]);
 
             $service->plantSemai($entry, [
-                'planting_table_id' => $mejas[count($mejas) > 1 ? 1 : 0],
+                'planting_table_id' => $mejaPembesaran,
                 'baris_dari' => 4,
                 'baris_sampai' => 4,
                 'jumlah_hidup' => 48,

@@ -11,13 +11,27 @@ class ResetOwnerPassword extends Command
 {
     protected $signature = 'user:reset-password
         {name : Nama akun yang ingin direset}
-        {--password= : Password sementara opsional (minimal 6 karakter)}';
+        {--role= : Filter peran akun (owner/pekerja)}
+        {--password= : Password baru opsional (minimal 6 karakter)}';
 
-    protected $description = 'Reset password akun (mis. pemilik lupa password) dan wajibkan ganti password setelah masuk.';
+    protected $description = 'Reset password akun langsung dari server, misalnya akun owner yang lupa password.';
 
     public function handle(): int
     {
-        $user = User::where('name', trim((string) $this->argument('name')))->first();
+        $query = User::where('name', trim((string) $this->argument('name')));
+        $role = trim((string) $this->option('role'));
+
+        if ($role !== '') {
+            if (! in_array($role, ['owner', 'pekerja'], true)) {
+                $this->error('Peran harus owner atau pekerja.');
+
+                return self::FAILURE;
+            }
+
+            $query->where('role', $role);
+        }
+
+        $user = $query->first();
 
         if (! $user) {
             $this->error('Akun dengan nama tersebut tidak ditemukan.');
@@ -28,7 +42,7 @@ class ResetOwnerPassword extends Command
         $password = (string) $this->option('password');
 
         if ($password !== '' && strlen($password) < 6) {
-            $this->error('Password sementara minimal 6 karakter.');
+            $this->error('Password baru minimal 6 karakter.');
 
             return self::FAILURE;
         }
@@ -37,7 +51,7 @@ class ResetOwnerPassword extends Command
 
         $user->update([
             'password' => $password,
-            'must_change_password' => true,
+            'must_change_password' => false,
         ]);
 
         $user->tokens()->delete();
@@ -48,8 +62,8 @@ class ResetOwnerPassword extends Command
             DB::table($sessionTable)->where('user_id', $user->id)->delete();
         }
 
-        $this->info('Password sementara untuk ' . $user->name . ': ' . $password);
-        $this->comment('Password ini hanya ditampilkan sekali. Minta pemilik menggantinya lewat "Lupa kata sandi?" di halaman masuk sebelum login.');
+        $this->info('Password baru untuk ' . $user->name . ' (' . $user->role . '): ' . $password);
+        $this->comment('Password ini hanya ditampilkan sekali. Serahkan ke pemilik akun untuk masuk.');
 
         return self::SUCCESS;
     }

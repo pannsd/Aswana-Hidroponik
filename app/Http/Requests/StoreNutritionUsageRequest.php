@@ -14,9 +14,6 @@ class StoreNutritionUsageRequest extends FormRequest
         return $this->user() !== null;
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     public function rules(): array
     {
         return [
@@ -36,9 +33,6 @@ class StoreNutritionUsageRequest extends FormRequest
         ];
     }
 
-    /**
-     * Minimal salah satu nutrisi harus dipakai.
-     */
     public function after(): array
     {
         return [
@@ -55,9 +49,6 @@ class StoreNutritionUsageRequest extends FormRequest
         ];
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function messages(): array
     {
         return [

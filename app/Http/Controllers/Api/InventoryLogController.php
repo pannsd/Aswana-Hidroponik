@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 
 class InventoryLogController extends Controller
 {
-    // GET /api/inventory-logs  (opsional: ?item_id=1&type=in)
     public function index(Request $request)
     {
         $query = InventoryLog::with(['item', 'user'])->latest();

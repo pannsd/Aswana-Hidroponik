@@ -11,11 +11,11 @@
     <div class="inv-detail">
         <div>
             <span>Masuk Bulan Ini</span>
-            <b style="color: var(--green600)">{{ $summary['in_month'] }}</b>
+            <b style="color: var(--green600)">{{ \App\Models\InventoryItem::formatStock($summary['in_month']) }}</b>
         </div>
         <div>
             <span>Keluar Bulan Ini</span>
-            <b style="color: var(--amber)">{{ $summary['out_month'] }}</b>
+            <b style="color: var(--amber)">{{ \App\Models\InventoryItem::formatStock($summary['out_month']) }}</b>
         </div>
         <div>
             <span>Item Stok Minim</span>
@@ -33,7 +33,7 @@
                 <option value="">-- Pilih item --</option>
                 @foreach ($items as $item)
                     <option value="{{ $item->id }}" @selected(old('inventory_item_id') == $item->id)>
-                        {{ $item->name }} (stok: {{ $item->stock }} {{ $item->unit }})
+                        {{ $item->name }} (stok: {{ $item->stock_label }})
                     </option>
                 @endforeach
             </select>
@@ -101,7 +101,7 @@
                         @endif
                     </div>
                     <span class="inv-log-qty {{ $log->type }}">
-                        {{ $log->type === 'in' ? '+' : '-' }}{{ $log->quantity }}
+                        {{ $log->type === 'in' ? '+' : '-' }}{{ \App\Models\InventoryItem::formatStock($log->quantity) }}
                         {{ $log->item?->unit ?? '' }}
                     </span>
                 </div>

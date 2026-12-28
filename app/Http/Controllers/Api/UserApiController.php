@@ -10,7 +10,6 @@ use Illuminate\Validation\Rule;
 
 class UserApiController extends Controller
 {
-    
     public function index(): JsonResponse
     {
         $users = User::select('id', 'name', 'role', 'created_at')->latest()->get();
@@ -22,7 +21,6 @@ class UserApiController extends Controller
         ]);
     }
 
-    
     public function show(int $id): JsonResponse
     {
         $user = User::select('id', 'name', 'role', 'created_at')->find($id);
@@ -40,7 +38,6 @@ class UserApiController extends Controller
         ]);
     }
 
-    
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -62,7 +59,6 @@ class UserApiController extends Controller
         ], 201);
     }
 
-    
     public function update(Request $request, int $id): JsonResponse
     {
         $user = User::find($id);
@@ -104,7 +100,6 @@ class UserApiController extends Controller
         ]);
     }
 
-    //  (Khusus Owner)
     public function destroy(Request $request, int $id): JsonResponse
     {
         $user = User::find($id);

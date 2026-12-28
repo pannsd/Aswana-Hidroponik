@@ -47,8 +47,6 @@ class NutritionSeeder extends Seeder
                 ]
             );
 
-            // Jaga-jaga bila item sudah ada tetapi belum punya stok sama sekali
-            // (mis. sempat dibuat otomatis oleh halaman nutrisi sebelum seeder).
             if ($item->wasRecentlyCreated === false) {
                 $item->forceFill([
                     'name' => $name,

@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthApiController extends Controller
 {
-    // POST /api/register
     public function register(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -35,7 +34,6 @@ class AuthApiController extends Controller
         ], 201);
     }
 
-    // POST /api/login
     public function login(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -64,7 +62,6 @@ class AuthApiController extends Controller
 
         $user->forceFill(['last_login_at' => now()])->save();
 
-        // Hapus token lama agar 1 device aktif & terbitkan token baru
         $user->tokens()->delete();
         $token = $user->createToken('mobile_auth_token')->plainTextToken;
 
@@ -81,7 +78,6 @@ class AuthApiController extends Controller
         ]);
     }
 
-    // GET /api/me (Cek profil user yang sedang login di mobile)
     public function me(Request $request): JsonResponse
     {
         return response()->json([
@@ -94,7 +90,6 @@ class AuthApiController extends Controller
         ]);
     }
 
-    // POST /api/logout
     public function logout(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()->delete();

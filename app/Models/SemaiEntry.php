@@ -13,6 +13,7 @@ class SemaiEntry extends Model
         'plant_id',
         'nama_tanaman',
         'jumlah_butir',
+        'gram_dipakai',
         'jumlah_ditanam',
         'jumlah_gagal',
         'tempat_semai',
@@ -23,6 +24,7 @@ class SemaiEntry extends Model
     {
         return [
             'jumlah_butir' => 'integer',
+            'gram_dipakai' => 'float',
             'jumlah_ditanam' => 'integer',
             'jumlah_gagal' => 'integer',
         ];

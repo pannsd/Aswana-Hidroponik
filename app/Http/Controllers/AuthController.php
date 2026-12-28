@@ -37,17 +37,6 @@ class AuthController extends Controller
 
         $credentials['is_active'] = true;
 
-        $user = User::where('name', $credentials['name'])
-            ->where('role', $credentials['role'])
-            ->where('is_active', true)
-            ->first();
-
-        if ($user && $user->must_change_password && Hash::check($credentials['password'], $user->password)) {
-            return back()->withErrors([
-                'password' => 'Password sementara harus diganti lewat "Lupa kata sandi?" di halaman ini terlebih dahulu.',
-            ])->onlyInput('name', 'role');
-        }
-
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->user()->forceFill(['last_login_at' => now()])->save();
             $request->session()->regenerate();
@@ -114,7 +103,6 @@ class AuthController extends Controller
         $sisaLubang = max(0, $totalKapasitas - $totalTanamanAktif);
         $totalSiklusPanen = BatchPlant::query()->where('status', 'panen')->count();
 
-        // Ringkasan pesanan minggu ini (Senin–Minggu).
         $startOfWeek = now()->startOfWeek();
         $weekDays = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
         $weeklySales = [];
@@ -138,12 +126,10 @@ class AuthController extends Controller
             ->whereDate('tanggal_pesanan', now()->toDateString())
             ->count();
 
-        // Pesanan yang sudah masuk dan perlu dikonfirmasi/dipersiapkan.
         $pendingOrders = Order::query()
             ->where('status', 'perlu_dipersiapkan')
             ->count();
 
-        // Estimasi panen mengikuti Data Tanam: 30 hari setelah tanam ke meja.
         $siapPanenCount = (int) BatchPlant::query()
             ->where('status', 'aktif')
             ->whereDate('tanggal_tanam', '<=', now()->subDays(30)->toDateString())
@@ -184,12 +170,6 @@ class AuthController extends Controller
         ));
     }
 
-    /**
-     * Ringkasan nutrisi untuk beranda (stok A/B dan status sesi hari ini).
-     * Null bila migrasi modul nutrisi belum dijalankan.
-     *
-     * @return array<string, mixed>|null
-     */
     private function nutritionOverview(): ?array
     {
         if (! Schema::hasTable('tandoons') || ! Schema::hasTable('nutrition_usages')) {
@@ -198,7 +178,6 @@ class AuthController extends Controller
 
         $tandoons = Tandon::active()->orderBy('id')->get();
 
-        // Belum di-seed: jangan tampilkan kartu kosong di beranda.
         if ($tandoons->isEmpty()) {
             return null;
         }

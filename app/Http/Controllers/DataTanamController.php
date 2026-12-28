@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BatchPlant;
+use App\Models\InventoryItem;
 use App\Models\Plant;
 use App\Models\PlantActivity;
 use App\Models\PlantBatch;
@@ -34,7 +35,9 @@ class DataTanamController extends Controller
 
         Plant::syncFromBenihItems();
 
-        $mejas = PlantingTable::orderBy('kode_meja')->get();
+        $mejas = PlantingTable::with([
+            'batchPlants' => fn ($query) => $query->where('status', 'aktif')->orderBy('baris_dari')->orderBy('id'),
+        ])->orderBy('kode_meja')->get();
         $plants = Plant::with('benihItem')->orderBy('nama')->get();
         $recentActivities = PlantActivity::with(['user', 'batch'])
             ->orderByDesc('id')
@@ -53,6 +56,7 @@ class DataTanamController extends Controller
             'items' => ['required', 'array', 'min:1'],
             'items.*.plant_id' => ['required', 'exists:plants,id'],
             'items.*.jumlah_butir' => ['required', 'integer', 'min:1', 'max:100000'],
+            'items.*.gram_dipakai' => ['nullable', 'numeric', 'min:0.01', 'max:100000'],
             'items.*.tempat_semai' => ['nullable', 'string', 'max:60'],
         ], [
             'tanggal_semai.required' => 'Tanggal semai wajib diisi.',
@@ -62,12 +66,14 @@ class DataTanamController extends Controller
             'items.*.plant_id.exists' => 'Jenis tanaman tidak ditemukan.',
             'items.*.jumlah_butir.required' => 'Jumlah butir disemai wajib diisi.',
             'items.*.jumlah_butir.min' => 'Jumlah butir disemai minimal 1.',
+            'items.*.gram_dipakai.numeric' => 'Pemakaian benih harus berupa angka gram.',
+            'items.*.gram_dipakai.min' => 'Pemakaian benih minimal 0,01 gram.',
         ]);
 
         $batch = $this->service->createBatch($data, $request->user());
 
         return redirect()->route('tables.index')
-            ->with('success', "Batch {$batch->nama} tersimpan. Stok benih sudah dipotong sesuai jumlah semai.");
+            ->with('success', "Batch {$batch->nama} tersimpan. Stok benih sudah dipotong sesuai pemakaian gram tiap semai (default 0,25 gram).");
     }
 
     public function updateBatch(Request $request, PlantBatch $batch): RedirectResponse
@@ -92,7 +98,7 @@ class DataTanamController extends Controller
         $this->service->deleteBatch($batch, $request->user());
 
         return redirect()->route('tables.index')
-            ->with('success', "Batch {$nama} dihapus. Stok benih yang belum ditanam dikembalikan.");
+            ->with('success', "Batch {$nama} dihapus. Stok benih semai yang belum ditanam dikembalikan sesuai gram yang tercatat.");
     }
 
     public function storeSemai(Request $request, PlantBatch $batch): RedirectResponse
@@ -100,40 +106,47 @@ class DataTanamController extends Controller
         $data = $request->validate([
             'plant_id' => ['required', 'exists:plants,id'],
             'jumlah_butir' => ['required', 'integer', 'min:1', 'max:100000'],
+            'gram_dipakai' => ['nullable', 'numeric', 'min:0.01', 'max:100000'],
             'tempat_semai' => ['nullable', 'string', 'max:60'],
         ], [
             'plant_id.required' => 'Pilih jenis tanaman.',
             'jumlah_butir.required' => 'Jumlah butir disemai wajib diisi.',
             'jumlah_butir.min' => 'Jumlah butir disemai minimal 1.',
+            'gram_dipakai.numeric' => 'Pemakaian benih harus berupa angka gram.',
+            'gram_dipakai.min' => 'Pemakaian benih minimal 0,01 gram.',
         ]);
 
         $entry = $this->service->addSemai($batch, $data, $request->user());
 
-        return back()->with('success', "Benih {$entry->nama_tanaman} {$entry->jumlah_butir} butir ditambahkan ke {$batch->nama}. Stok benih berkurang {$entry->jumlah_butir} butir.");
+        return back()->with('success', "Benih {$entry->nama_tanaman} {$entry->jumlah_butir} butir ditambahkan ke {$batch->nama}. Stok benih berkurang " . InventoryItem::formatStock($entry->gram_dipakai) . ' gram.');
     }
 
     public function updateSemai(Request $request, SemaiEntry $semai): RedirectResponse
     {
         $data = $request->validate([
             'jumlah_butir' => ['required', 'integer', 'min:1', 'max:100000'],
+            'gram_dipakai' => ['nullable', 'numeric', 'min:0.01', 'max:100000'],
             'tempat_semai' => ['nullable', 'string', 'max:60'],
         ], [
             'jumlah_butir.required' => 'Jumlah butir disemai wajib diisi.',
             'jumlah_butir.min' => 'Jumlah butir disemai minimal 1.',
+            'gram_dipakai.numeric' => 'Pemakaian benih harus berupa angka gram.',
+            'gram_dipakai.min' => 'Pemakaian benih minimal 0,01 gram.',
         ]);
 
         $entry = $this->service->updateSemai($semai, $data, $request->user());
 
-        return back()->with('success', "Semai {$entry->nama_tanaman} diperbarui menjadi {$entry->jumlah_butir} butir. Stok benih dikoreksi selisihnya.");
+        return back()->with('success', "Semai {$entry->nama_tanaman} diperbarui menjadi {$entry->jumlah_butir} butir / " . InventoryItem::formatStock($entry->gram_dipakai) . ' gram. Stok benih dikoreksi bila pemakaian gram berubah.');
     }
 
     public function destroySemai(Request $request, SemaiEntry $semai): RedirectResponse
     {
         $nama = $semai->nama_tanaman;
         $butir = (int) $semai->jumlah_butir;
+        $gram = InventoryItem::formatStock($semai->gram_dipakai ?? InventoryItem::GRAM_PER_SEMAI);
         $this->service->deleteSemai($semai, $request->user());
 
-        return back()->with('success', "Semai {$nama} ({$butir} butir) dihapus. Stok benih dikembalikan {$butir} butir.");
+        return back()->with('success', "Semai {$nama} ({$butir} butir) dihapus. Stok benih dikembalikan {$gram} gram.");
     }
 
     public function plantSemai(Request $request, SemaiEntry $semai): RedirectResponse

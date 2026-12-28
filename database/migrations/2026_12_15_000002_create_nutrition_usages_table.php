@@ -17,7 +17,6 @@ return new class extends Migration
             $table->date('usage_date');
             $table->enum('session', ['pagi', 'sore']);
 
-            // Jumlah aktual yang dikonfirmasi petugas (default 200 ml).
             $table->unsignedInteger('dose_a')->default(0);
             $table->unsignedInteger('dose_b')->default(0);
 
@@ -31,7 +30,6 @@ return new class extends Migration
                   ->constrained('users')
                   ->nullOnDelete();
 
-            // Jejak mutasi stok yang dibuat otomatis saat konfirmasi.
             $table->foreignId('inventory_log_a_id')
                   ->nullable()
                   ->constrained('inventory_logs')
@@ -50,8 +48,6 @@ return new class extends Migration
 
             $table->timestamps();
 
-            // Satu tandon hanya boleh dicatat sekali per sesi per hari.
-            // Tidak dibuat unique index agar sesi yang dibatalkan bisa dicatat ulang.
             $table->index(['tandon_id', 'usage_date', 'session']);
             $table->index(['usage_date', 'status']);
         });
