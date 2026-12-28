@@ -295,9 +295,6 @@
         position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
         font-size: 10px; font-weight: 500; color: #9ca3af; pointer-events: none;
     }
-    @media (max-width: 430px) {
-        .ord-datetime { grid-template-columns: 1fr; }
-    }
 
     .ord-statusbox {
         margin: 2px 0 16px; padding: 15px;

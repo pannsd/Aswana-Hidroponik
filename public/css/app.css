@@ -1143,12 +1143,6 @@ svg {
     margin-bottom: 0;
 }
 
-@media (max-width: 430px) {
-    .form-grid-batch {
-        grid-template-columns: 1fr;
-    }
-}
-
 @media (max-width: 360px) {
     .form-grid {
         grid-template-columns: 1fr;

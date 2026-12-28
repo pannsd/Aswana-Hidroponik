@@ -6,7 +6,6 @@
 @section('content')
     @php
         $maxSales = max(1, max($weeklySales));
-        $highlight = 4;
     @endphp
 
     <div class="welcome">
@@ -44,18 +43,11 @@
                         $pct = $value > 0 ? max(4, round($value / $maxSales * 100)) : 0;
                     @endphp
                     <div class="chart-col">
-                        <div class="chart-tip">
-                            @if ($i === $highlight)
-                                <div class="box">
-                                    <small>{{ $weekDays[$i] }}</small>
-                                    <b>{{ $value }} Ikat</b>
-                                </div>
-                            @endif
-                        </div>
+                        <div class="chart-tip"></div>
                         <div class="chart-track">
                             <div class="chart-fill" style="height: {{ $pct }}%"></div>
                         </div>
-                        <div class="chart-day {{ $i === $highlight ? 'hl' : '' }}">{{ $weekDays[$i] }}</div>
+                        <div class="chart-day">{{ $weekDays[$i] }}</div>
                     </div>
                 @endforeach
             </div>
