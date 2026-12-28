@@ -29,7 +29,7 @@
                 </div>
             </div>
             <code>{{ $temporary['password'] }}</code>
-            <small>Minta pengguna segera mengganti password setelah masuk.</small>
+            <small>Minta pengguna mengganti password lewat "Lupa kata sandi?" di halaman masuk.</small>
         </div>
     @endif
 
@@ -102,15 +102,15 @@
                 <div class="user-actions">
                     <a href="{{ route('users.edit', $user) }}" class="pill line">Edit</a>
 
-                    <form action="{{ route('users.reset-password', $user) }}" method="POST"
-                        onsubmit="return confirm('Reset password {{ $user->name }}? Password lama tidak akan berlaku lagi.')">
-                        @csrf
-                        <button type="submit" class="pill line" style="border: 0; cursor: pointer">
-                            Reset
-                        </button>
-                    </form>
-
                     @unless ($isSelf)
+                        <form action="{{ route('users.reset-password', $user) }}" method="POST"
+                            onsubmit="return confirm('Reset password {{ $user->name }}? Password lama tidak akan berlaku lagi.')">
+                            @csrf
+                            <button type="submit" class="pill line" style="border: 0; cursor: pointer">
+                                Reset
+                            </button>
+                        </form>
+
                         <form action="{{ route('users.status', $user) }}" method="POST"
                             onsubmit="return confirm('{{ $user->is_active
                                 ? 'Nonaktifkan ' . $user->name . '? Akun tidak akan bisa masuk sampai diaktifkan kembali.'
@@ -122,17 +122,6 @@
                                 class="pill {{ $user->is_active ? 'red' : 'green' }}"
                                 style="border: 0; cursor: pointer">
                                 {{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
-                            </button>
-                        </form>
-                    @endunless
-
-                    @unless ($isSelf)
-                        <form action="{{ route('users.destroy', $user) }}" method="POST"
-                            onsubmit="return confirm('Hapus user {{ $user->name }}? Tindakan ini permanen.')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="pill red" style="border: 0; cursor: pointer">
-                                Hapus
                             </button>
                         </form>
                     @endunless

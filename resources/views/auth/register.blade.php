@@ -20,6 +20,7 @@
             }
         }
     </script>
+    @include('auth._pw-toggle-styles')
 </head>
 <body class="font-sans bg-[#E3EFE6] min-h-screen flex items-center justify-center p-4">
 
@@ -68,14 +69,20 @@
 
             <div>
                 <label class="block font-sans font-semibold text-[13px] text-slate-700 mb-1.5">Kata Sandi</label>
-                <input type="password" name="password" placeholder="Masukkan kata sandi..." required
-                        class="w-full px-4 py-3 rounded-xl border border-slate-300 font-sans font-normal text-[13px] focus:outline-none focus:border-[#063320]">
+                <div class="pw-wrap">
+                    <input type="password" id="register_password" name="password" placeholder="Masukkan kata sandi..." required
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 font-sans font-normal text-[13px] focus:outline-none focus:border-[#063320]">
+                    <x-pw-toggle target="register_password" />
+                </div>
             </div>
 
             <div>
                 <label class="block font-sans font-semibold text-[13px] text-slate-700 mb-1.5">Konfirmasi Kata Sandi</label>
-                <input type="password" name="password_confirmation" placeholder="Ulangi kata sandi..." required
-                    class="w-full px-4 py-3 rounded-xl border border-slate-300 font-sans font-normal text-[13px] focus:outline-none focus:border-[#063320]">
+                <div class="pw-wrap">
+                    <input type="password" id="register_password_confirmation" name="password_confirmation" placeholder="Ulangi kata sandi..." required
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 font-sans font-normal text-[13px] focus:outline-none focus:border-[#063320]">
+                    <x-pw-toggle target="register_password_confirmation" />
+                </div>
             </div>
 
         
@@ -91,5 +98,6 @@
         </p>
     </div>
 
+    @include('auth._pw-toggle-script')
 </body>
 </html>

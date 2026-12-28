@@ -26,6 +26,7 @@
                     @endif
                 </div>
                 <div class="header-actions">
+                    @include('layouts._account-menu')
                     <form action="{{ route('logout') }}" method="POST"
                         onsubmit="return confirm('Keluar dari akun ini?')">
                         @csrf
@@ -50,6 +51,7 @@
                     <div class="app-subtitle">@yield('page', 'Beranda')</div>
                 </div>
                 <div class="header-actions">
+                    @include('layouts._account-menu')
                     <form action="{{ route('logout') }}" method="POST"
                         onsubmit="return confirm('Keluar dari akun ini?')">
                         @csrf
@@ -101,6 +103,34 @@
     @stack('scripts')
 
     <script>
+        // Menu akun khusus owner: Manajemen User.
+        (function () {
+            var toggle = document.querySelector('[data-account-toggle]');
+            var menu = document.querySelector('[data-account-menu]');
+            var sheet = document.querySelector('[data-account-sheet]');
+            if (!toggle || !menu || !sheet) return;
+
+            function close() {
+                sheet.hidden = true;
+                toggle.setAttribute('aria-expanded', 'false');
+            }
+
+            toggle.addEventListener('click', function (event) {
+                event.stopPropagation();
+                var willOpen = sheet.hidden;
+                sheet.hidden = !willOpen;
+                toggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            });
+
+            document.addEventListener('click', function (event) {
+                if (!menu.contains(event.target)) close();
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') close();
+            });
+        })();
+
         // Skala frame HP di desktop mengikuti tinggi layar, seperti preview Figma.
         (function () {
             var frame = document.querySelector('.app-frame');

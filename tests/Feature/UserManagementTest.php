@@ -258,13 +258,24 @@ class UserManagementTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertTrue(Hash::check('password-baru-123', $worker->fresh()->password));
+        $this->assertTrue($worker->fresh()->must_change_password);
         $this->assertSame(0, $worker->tokens()->count());
 
         $this->post(route('logout'))->assertRedirect(route('login'));
 
         $this->post(route('login'), $this->loginPayload($worker))->assertSessionHasErrors('name');
-
         $this->post(route('login'), $this->loginPayload($worker, 'password-baru-123'))
+            ->assertSessionHasErrors('password');
+
+        $this->post(route('password.change.store'), [
+            'name' => $worker->name,
+            'role' => $worker->role,
+            'current_password' => 'password-baru-123',
+            'password' => 'password-final',
+            'password_confirmation' => 'password-final',
+        ])->assertRedirect(route('login'));
+
+        $this->post(route('login'), $this->loginPayload($worker, 'password-final'))
             ->assertRedirect(route('dashboard'));
     }
 
@@ -284,10 +295,22 @@ class UserManagementTest extends TestCase
         $this->assertSame($worker->name, $temporary['name']);
         $this->assertNotEmpty($temporary['password']);
         $this->assertTrue(Hash::check($temporary['password'], $worker->fresh()->password));
+        $this->assertTrue($worker->fresh()->must_change_password);
 
         $this->post(route('logout'))->assertRedirect(route('login'));
 
         $this->post(route('login'), $this->loginPayload($worker, $temporary['password']))
+            ->assertSessionHasErrors('password');
+
+        $this->post(route('password.change.store'), [
+            'name' => $worker->name,
+            'role' => $worker->role,
+            'current_password' => $temporary['password'],
+            'password' => 'password-final',
+            'password_confirmation' => 'password-final',
+        ])->assertRedirect(route('login'));
+
+        $this->post(route('login'), $this->loginPayload($worker, 'password-final'))
             ->assertRedirect(route('dashboard'));
     }
 }

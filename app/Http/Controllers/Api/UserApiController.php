@@ -80,6 +80,13 @@ class UserApiController extends Controller
             'password' => ['nullable', 'string', 'min:6', 'confirmed'],
         ]);
 
+        if ($user->id === $request->user()->id && $validated['role'] !== $user->role) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Anda tidak dapat mengubah peran akun sendiri.',
+            ], 422);
+        }
+
         if (empty($validated['password'])) {
             unset($validated['password']);
         }

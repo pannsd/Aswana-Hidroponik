@@ -82,11 +82,27 @@ class UserController extends Controller
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
-        if (empty($validated['password'])) {
+        if ($user->id === Auth::id() && $validated['role'] !== $user->role) {
+            return back()->with('error', 'Anda tidak dapat mengubah peran akun sendiri.');
+        }
+
+        $passwordChanged = filled($validated['password'] ?? null);
+
+        if (! $passwordChanged) {
             unset($validated['password']);
         }
 
+        $isOtherUser = $user->id !== Auth::id();
+
+        if ($passwordChanged && $isOtherUser) {
+            $validated['must_change_password'] = true;
+        }
+
         $user->update($validated);
+
+        if ($passwordChanged && $isOtherUser) {
+            $this->terminateAccess($user);
+        }
 
         return redirect()->route('users.index')->with('success', 'Data user berhasil diperbarui.');
     }
@@ -137,7 +153,10 @@ class UserController extends Controller
             ? $validated['password']
             : Str::password(10, symbols: false);
 
-        $user->update(['password' => $password]);
+        $user->update([
+            'password' => $password,
+            'must_change_password' => $user->id !== Auth::id(),
+        ]);
         $this->terminateAccess($user);
 
         return back()
@@ -146,17 +165,6 @@ class UserController extends Controller
                 'name' => $user->name,
                 'password' => $password,
             ]);
-    }
-
-    public function destroy(User $user)
-    {
-        if ($user->id === Auth::id()) {
-            return back()->with('error', 'Anda tidak dapat menghapus akun yang sedang digunakan.');
-        }
-
-        $user->delete();
-
-        return redirect()->route('users.index')->with('success', 'Akun user berhasil dihapus.');
     }
 
     /**

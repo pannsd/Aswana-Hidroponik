@@ -37,9 +37,21 @@ class AuthController extends Controller
 
         $credentials['is_active'] = true;
 
+        $user = User::where('name', $credentials['name'])
+            ->where('role', $credentials['role'])
+            ->where('is_active', true)
+            ->first();
+
+        if ($user && $user->must_change_password && Hash::check($credentials['password'], $user->password)) {
+            return back()->withErrors([
+                'password' => 'Password sementara harus diganti lewat "Lupa kata sandi?" di halaman ini terlebih dahulu.',
+            ])->onlyInput('name', 'role');
+        }
+
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->user()->forceFill(['last_login_at' => now()])->save();
             $request->session()->regenerate();
+
             return redirect()->intended(route('dashboard'))
                 ->with('success', 'Berhasil masuk sebagai ' . Auth::user()->name);
         }

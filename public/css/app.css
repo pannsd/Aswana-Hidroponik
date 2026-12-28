@@ -1281,6 +1281,7 @@ svg {
 
 /* Header: aksi cepat (manajemen pengguna & keluar) */
 .header-actions {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 2px;
@@ -1913,7 +1914,53 @@ img.app-logo {
 }
 
 .icon-btn[aria-label^='Akun'] {
-    cursor: default;
+    cursor: pointer;
+}
+
+/* Menu akun: Ganti Password (semua role) & Manajemen User (khusus owner) */
+.account-menu {
+    position: relative;
+}
+
+.account-menu-sheet {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 30;
+    min-width: 168px;
+    padding: 6px;
+    border: 1px solid #dbe8dd;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 10px 28px rgba(11, 58, 39, 0.16);
+}
+
+.account-menu-sheet[hidden] {
+    display: none;
+}
+
+.account-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    color: var(--green900, #063320);
+    font-family: var(--font, 'Inter', sans-serif);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.account-menu-item:hover,
+.account-menu-item:focus-visible {
+    background: #eef6f0;
+}
+
+.account-menu-item svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
 }
 
 /* --------------------------------------------------------------------------

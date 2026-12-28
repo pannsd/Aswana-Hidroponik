@@ -7,6 +7,7 @@ use App\Http\Controllers\InventoryLogController;
 use App\Http\Controllers\MejaController;
 use App\Http\Controllers\NutritionUsageController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PasswordChangeController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +22,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
+
+    // Ganti password lewat halaman masuk (password saat ini / sementara)
+    Route::get('/ganti-password', [PasswordChangeController::class, 'show'])->name('password.change');
+    Route::post('/ganti-password', [PasswordChangeController::class, 'update'])
+        ->middleware('throttle:5,1')
+        ->name('password.change.store');
 });
 
 Route::middleware(['auth', 'active'])->group(function () {
@@ -75,7 +82,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::delete('/pesanan/{order}', [OrderController::class, 'destroy'])->name('pesanan.destroy');
         Route::patch('/pesanan/{order}/status', [OrderController::class, 'updateStatus'])->name('pesanan.status');
 
-        Route::resource('users', UserController::class)->except(['show']);
+        Route::resource('users', UserController::class)->except(['show', 'destroy']);
         Route::patch('/users/{user}/status', [UserController::class, 'updateStatus'])
             ->name('users.status');
         Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])
