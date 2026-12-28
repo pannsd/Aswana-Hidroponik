@@ -32,9 +32,12 @@ class OrderController extends Controller
 
         if ($q !== '') {
             $query->where(function ($sub) use ($q) {
-                $sub->where('nama_pesanan', 'like', "%{$q}%")
-                    ->orWhere('nama_penerima', 'like', "%{$q}%")
-                    ->orWhere('id', 'like', "%{$q}%");
+                $sub->whereLike('nama_pesanan', "%{$q}%")
+                    ->orWhereLike('nama_penerima', "%{$q}%");
+
+                if (ctype_digit($q)) {
+                    $sub->orWhere('id', (int) $q);
+                }
             });
         }
 

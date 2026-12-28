@@ -1,0 +1,54 @@
+services:
+  - type: web
+    name: aswana-hidroponik
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: Aswana Hidroponik
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: aswana-db
+          property: connectionString
+      - key: DB_SSLMODE
+        value: prefer
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: BROADCAST_CONNECTION
+        value: log
+      - key: FILESYSTEM_DISK
+        value: local
+      - key: MAIL_MAILER
+        value: log
+      - key: OWNER_WHATSAPP
+        sync: false
+      - key: ADMIN_WHATSAPP
+        sync: false
+      - key: ADMIN_WHATSAPP_NAMES
+        sync: false
+databases:
+  - name: aswana-db
+    plan: free
+    region: singapore
+    databaseName: aswana_hidroponik
+    user: aswana

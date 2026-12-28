@@ -96,8 +96,8 @@ class InventoryItem extends Model
         }
 
         return $query->where(function ($sub) use ($term) {
-            $sub->where('name', 'like', "%{$term}%")
-                ->orWhere('sku', 'like', "%{$term}%");
+            $sub->whereLike('name', "%{$term}%")
+                ->orWhereLike('sku', "%{$term}%");
         });
     }
 

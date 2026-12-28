@@ -34,6 +34,11 @@ class OrderFeedbackTest extends TestCase
         ], $overrides);
     }
 
+    private function orderCode(Order $order): string
+    {
+        return '#ORD-' . str_pad((string) $order->id, 4, '0', STR_PAD_LEFT);
+    }
+
     private function createOrder(User $owner): Order
     {
         $order = Order::create([
@@ -61,17 +66,18 @@ class OrderFeedbackTest extends TestCase
             ->post(route('pesanan.store'), $this->orderPayload());
 
         $order = Order::firstOrFail();
+        $code = $this->orderCode($order);
 
         $response->assertRedirect(route('pesanan'))
             ->assertSessionHas('success', 'Pesanan berhasil disimpan')
-            ->assertSessionHas('toast_detail', '#ORD-0001 • Ibu Ratna')
+            ->assertSessionHas('toast_detail', $code . ' • Ibu Ratna')
             ->assertSessionHas('toast_action_url', route('pesanan.show', $order))
             ->assertSessionHas('toast_action_label', 'Lihat Detail');
 
         $this->get(route('pesanan'))
             ->assertOk()
             ->assertSee('Pesanan berhasil disimpan')
-            ->assertSee('#ORD-0001 • Ibu Ratna')
+            ->assertSee($code . ' • Ibu Ratna')
             ->assertSee('Lihat Detail')
             ->assertSee('id="appToast"', false);
     }
@@ -102,7 +108,7 @@ class OrderFeedbackTest extends TestCase
 
         $response->assertRedirect(route('pesanan.show', $order))
             ->assertSessionHas('success', 'Perubahan pesanan tersimpan')
-            ->assertSessionHas('toast_detail', '#ORD-0001 • Chef Anton');
+            ->assertSessionHas('toast_detail', $this->orderCode($order) . ' • Chef Anton');
     }
 
     public function test_batalkan_pesanan_menampilkan_toast_sukses(): void
@@ -115,7 +121,7 @@ class OrderFeedbackTest extends TestCase
 
         $response->assertRedirect(route('pesanan'))
             ->assertSessionHas('success', 'Pesanan dibatalkan')
-            ->assertSessionHas('toast_detail', '#ORD-0001 • Chef Anton');
+            ->assertSessionHas('toast_detail', $this->orderCode($order) . ' • Chef Anton');
 
         $this->assertSame('dibatalkan', $order->fresh()->status);
     }
@@ -130,7 +136,7 @@ class OrderFeedbackTest extends TestCase
 
         $response->assertRedirect(route('pesanan'))
             ->assertSessionHas('success', 'Status pesanan diperbarui')
-            ->assertSessionHas('toast_detail', '#ORD-0001 • Diproses');
+            ->assertSessionHas('toast_detail', $this->orderCode($order) . ' • Diproses');
     }
 
     public function test_detail_pesanan_tombol_batalkan_memakai_gaya_dan_state_loading(): void

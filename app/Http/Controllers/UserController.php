@@ -18,7 +18,7 @@ class UserController extends Controller
 
         $users = User::query()
             ->when($search !== '', function ($query) use ($search) {
-                $query->where('name', 'like', '%' . $search . '%');
+                $query->whereLike('name', '%' . $search . '%');
             })
             ->when($status === 'aktif', fn ($query) => $query->where('is_active', true))
             ->when($status === 'nonaktif', fn ($query) => $query->where('is_active', false))
