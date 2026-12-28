@@ -88,7 +88,7 @@ class DataTanamSeeder extends Seeder
                 $service->plantSemai($entry, [
                     'planting_table_id' => $mejaAwal,
                     'baris_dari' => 2,
-                    'baris_sampai' => 2,
+                    'baris_sampai' => 4,
                     'jumlah_hidup' => $entry->sisa - 12,
                     'selesai' => true,
                     'tanggal_tanam' => now()->subDays(10)->toDateString(),
@@ -106,7 +106,7 @@ class DataTanamSeeder extends Seeder
             $service->plantSemai($entry, [
                 'planting_table_id' => $mejaPembesaran,
                 'baris_dari' => 4,
-                'baris_sampai' => 4,
+                'baris_sampai' => 5,
                 'jumlah_hidup' => 48,
                 'selesai' => true,
                 'tanggal_tanam' => now()->subDays(12)->toDateString(),
